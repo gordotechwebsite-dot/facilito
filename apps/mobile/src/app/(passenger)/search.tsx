@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CITIES } from '@facilito/shared';
 
-import { AppBackground } from '@/components/ui/app-background';
 import { Divider } from '@/components/ui/card';
 import { FloatingButton } from '@/components/ui/buttons';
 import { resolvePlace, searchPlaces, type PlaceSuggestion } from '@/lib/maps-api';
@@ -50,7 +49,7 @@ export default function SearchScreen() {
   };
 
   return (
-    <AppBackground style={{ paddingTop: insets.top + 8, paddingHorizontal: 16 }}>
+    <View className="flex-1 bg-transparent px-4" style={{ paddingTop: insets.top + 8 }}>
       <View className="flex-row items-center gap-3">
         <FloatingButton icon="chevron-back" label="Atrás" onPress={() => router.back()} />
         <Text className="text-[17px] font-semibold text-white">
@@ -95,6 +94,6 @@ export default function SearchScreen() {
           </Pressable>
         )}
       />
-    </AppBackground>
+    </View>
   );
 }

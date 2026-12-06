@@ -21,3 +21,8 @@ export function AppBackground({
     </ImageBackground>
   );
 }
+
+/** `screenLayout` para los Stack: pinta el fondo dentro de cada pantalla nativa. */
+export function BackgroundLayout({ children }: { children: ReactNode }) {
+  return <AppBackground>{children}</AppBackground>;
+}
