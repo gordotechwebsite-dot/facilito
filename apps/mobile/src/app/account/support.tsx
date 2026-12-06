@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Text, View } from 'react-native';
 
-import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '@facilito/shared';
+import { SUPPORT_EMAIL, SUPPORT_EMERGENCY_NUMBER, SUPPORT_WHATSAPP } from '@facilito/shared';
 
 import { AccountScreen } from '@/components/account-screen';
 import { Card, Divider } from '@/components/ui/card';
@@ -20,6 +20,28 @@ const FAQ = [
     a: 'Escríbenos por WhatsApp con la fecha y hora del viaje y te ayudamos a contactar al conductor.',
   },
 ];
+
+function reportIncident() {
+  Alert.alert(
+    'Reportar un incidente',
+    'Si hay heridos o peligro inmediato, llama primero a la línea de emergencias.',
+    [
+      {
+        text: `Llamar al ${SUPPORT_EMERGENCY_NUMBER}`,
+        style: 'destructive',
+        onPress: () => void Linking.openURL(`tel:${SUPPORT_EMERGENCY_NUMBER}`),
+      },
+      {
+        text: 'Escribir a soporte',
+        onPress: () =>
+          void Linking.openURL(
+            `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent('Hola Facilito, quiero reportar un incidente.')}`,
+          ),
+      },
+      { text: 'Cancelar', style: 'cancel' },
+    ],
+  );
+}
 
 export default function SupportScreen() {
   const row = (icon: keyof typeof Ionicons.glyphMap, label: string, onPress: () => void) => (
@@ -42,6 +64,8 @@ export default function SupportScreen() {
         )}
         <Divider />
         {row('mail-outline', 'Enviar un correo', () => Linking.openURL(`mailto:${SUPPORT_EMAIL}`))}
+        <Divider />
+        {row('warning-outline', 'Reportar un incidente', reportIncident)}
       </Card>
       <Text className="mt-2 px-1 text-[13px] font-semibold uppercase text-secondary">
         Preguntas frecuentes

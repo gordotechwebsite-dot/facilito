@@ -136,6 +136,14 @@ export default function AccountScreen() {
             v{version}
           </Text>
         </View>
+
+        <Pressable
+          onPress={() => router.push('/account/legal')}
+          accessibilityRole="link"
+          className="items-center py-3 active:opacity-60"
+        >
+          <Text className="text-[13px] text-secondary underline">Términos y condiciones</Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
