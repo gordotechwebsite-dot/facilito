@@ -151,8 +151,16 @@ export async function searchPlaces(query: string, near: LatLng): Promise<PlaceSu
   if (GOOGLE_KEY) {
     try {
       // Primero la ciudad donde está el cliente; luego el resto de la zona de operación.
+      const { low, high } = SERVICE_REGION;
+      const nearInRegion =
+        near.latitude >= low.latitude &&
+        near.latitude <= high.latitude &&
+        near.longitude >= low.longitude &&
+        near.longitude <= high.longitude;
       const [nearby, region] = await Promise.all([
-        googleAutocomplete(text, near, { circle: { center: near, radius: NEARBY_RADIUS_M } }),
+        nearInRegion
+          ? googleAutocomplete(text, near, { circle: { center: near, radius: NEARBY_RADIUS_M } })
+          : null,
         googleAutocomplete(text, near, { rectangle: SERVICE_REGION }),
       ]);
       if (nearby || region) {
