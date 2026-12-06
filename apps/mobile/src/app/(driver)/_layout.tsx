@@ -1,5 +1,6 @@
 import { Redirect, Stack, useSegments } from 'expo-router';
 
+import { BackgroundLayout } from '@/components/ui/app-background';
 import { useSession } from '@/lib/session';
 
 export default function DriverLayout() {
@@ -14,7 +15,8 @@ export default function DriverLayout() {
   }
   return (
     <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
+      screenLayout={BackgroundLayout}
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#000000' } }}
     />
   );
 }
