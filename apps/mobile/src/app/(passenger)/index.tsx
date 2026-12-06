@@ -38,7 +38,7 @@ export default function PassengerHome() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { session } = useSession();
-  const { location } = useCurrentLocation();
+  const { location, permissionDenied } = useCurrentLocation();
   const { pickup, destination } = useTripDraft();
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [quoteResult, setQuoteResult] = useState<{
@@ -183,7 +183,7 @@ export default function PassengerHome() {
       <View style={{ height: mapHeight }}>
         <DarkMap
           center={pickupPoint ?? { latitude: 5.5353, longitude: -73.3678 }}
-          userLocation={location}
+          userLocation={permissionDenied ? null : location}
           route={route ? { coordinates: route.coordinates, variant: 'preview' } : null}
           pickup={destination ? pickup?.coordinate : null}
           destination={destination?.coordinate}

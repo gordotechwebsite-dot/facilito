@@ -1,7 +1,9 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
 
+import { FloatingButton } from '@/components/ui/buttons';
 import { DARK_MAP_STYLE } from '@/lib/map-style';
 import { hasGoogleMaps } from '@/lib/maps-api';
 
@@ -27,7 +29,7 @@ export function DarkMap({
   const ref = useRef<MapView>(null);
   const routeKey = route ? `${route.coordinates.length}-${route.coordinates[0]?.latitude}` : '';
 
-  useEffect(() => {
+  const frame = (focusUser: boolean) => {
     const points = [...(route?.coordinates ?? []), pickup, destination, moto].filter(
       (p): p is NonNullable<typeof p> => Boolean(p),
     );
@@ -37,76 +39,90 @@ export function DarkMap({
         animated: true,
       });
     } else {
-      ref.current?.animateToRegion({ ...center, latitudeDelta: DELTA, longitudeDelta: DELTA }, 400);
+      const target = (focusUser && userLocation) || center;
+      ref.current?.animateToRegion({ ...target, latitudeDelta: DELTA, longitudeDelta: DELTA }, 400);
     }
+  };
+
+  useEffect(() => {
+    frame(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, center.latitude, center.longitude, pickup?.latitude, destination?.latitude]);
 
   const routeColor = route?.variant === 'active' ? '#D4B886' : '#FFFFFF';
 
   return (
-    <MapView
-      ref={ref}
-      style={{ flex: 1 }}
-      provider={googleEnabled ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
-      customMapStyle={DARK_MAP_STYLE}
-      userInterfaceStyle="dark"
-      showsPointsOfInterests={false}
-      showsBuildings={false}
-      showsCompass={false}
-      toolbarEnabled={false}
-      pitchEnabled={false}
-      initialRegion={{ ...center, latitudeDelta: DELTA, longitudeDelta: DELTA }}
-    >
-      {route && route.coordinates.length > 1 ? (
-        <Polyline
-          coordinates={route.coordinates}
-          strokeColor={routeColor}
-          strokeWidth={4}
-          lineCap="round"
-          lineJoin="round"
+    <View style={{ flex: 1 }}>
+      <MapView
+        ref={ref}
+        style={{ flex: 1 }}
+        provider={googleEnabled ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
+        customMapStyle={DARK_MAP_STYLE}
+        userInterfaceStyle="dark"
+        showsPointsOfInterests={false}
+        showsBuildings={false}
+        showsCompass={false}
+        toolbarEnabled={false}
+        pitchEnabled={false}
+        initialRegion={{ ...center, latitudeDelta: DELTA, longitudeDelta: DELTA }}
+      >
+        {route && route.coordinates.length > 1 ? (
+          <Polyline
+            coordinates={route.coordinates}
+            strokeColor={routeColor}
+            strokeWidth={4}
+            lineCap="round"
+            lineJoin="round"
+          />
+        ) : null}
+        {nearbyMotos.map((coordinate, i) => (
+          <Marker
+            key={`nearby-${i}`}
+            coordinate={coordinate}
+            anchor={{ x: 0.5, y: 0.5 }}
+            tracksViewChanges={false}
+          >
+            <NearbyMotoMarker />
+          </Marker>
+        ))}
+        {userLocation ? (
+          <Marker coordinate={userLocation} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+            <UserLocationDot />
+          </Marker>
+        ) : null}
+        {pickup ? (
+          <Marker coordinate={pickup} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+            <RoutePin variant={route?.variant ?? 'preview'} />
+          </Marker>
+        ) : null}
+        {destination ? (
+          <Marker coordinate={destination} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+            <RoutePin variant={route?.variant ?? 'preview'} />
+          </Marker>
+        ) : null}
+        {moto ? (
+          <Marker coordinate={moto} anchor={{ x: 0.5, y: 0.5 }}>
+            <MotoMarker />
+          </Marker>
+        ) : null}
+        {pills.map((pill) => (
+          <Marker
+            key={pill.label}
+            coordinate={pill.coordinate}
+            anchor={{ x: 0.5, y: 1 }}
+            onPress={pill.onPress}
+          >
+            <MapPill label={pill.label} />
+          </Marker>
+        ))}
+      </MapView>
+      <View className="absolute bottom-4 right-4">
+        <FloatingButton
+          icon="navigate"
+          label={destination ? 'Ver el recorrido completo' : 'Centrar en mi ubicación'}
+          onPress={() => frame(true)}
         />
-      ) : null}
-      {nearbyMotos.map((coordinate, i) => (
-        <Marker
-          key={`nearby-${i}`}
-          coordinate={coordinate}
-          anchor={{ x: 0.5, y: 0.5 }}
-          tracksViewChanges={false}
-        >
-          <NearbyMotoMarker />
-        </Marker>
-      ))}
-      {userLocation ? (
-        <Marker coordinate={userLocation} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-          <UserLocationDot />
-        </Marker>
-      ) : null}
-      {pickup ? (
-        <Marker coordinate={pickup} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-          <RoutePin variant={route?.variant ?? 'preview'} />
-        </Marker>
-      ) : null}
-      {destination ? (
-        <Marker coordinate={destination} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-          <RoutePin variant={route?.variant ?? 'preview'} />
-        </Marker>
-      ) : null}
-      {moto ? (
-        <Marker coordinate={moto} anchor={{ x: 0.5, y: 0.5 }}>
-          <MotoMarker />
-        </Marker>
-      ) : null}
-      {pills.map((pill) => (
-        <Marker
-          key={pill.label}
-          coordinate={pill.coordinate}
-          anchor={{ x: 0.5, y: 1 }}
-          onPress={pill.onPress}
-        >
-          <MapPill label={pill.label} />
-        </Marker>
-      ))}
-    </MapView>
+      </View>
+    </View>
   );
 }
