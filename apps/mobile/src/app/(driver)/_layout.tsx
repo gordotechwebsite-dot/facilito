@@ -13,6 +13,8 @@ export default function DriverLayout() {
     return <Redirect href="/(driver)/review" />;
   }
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#000000' } }} />
+    <Stack
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
+    />
   );
 }

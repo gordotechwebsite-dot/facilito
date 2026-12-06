@@ -45,7 +45,7 @@ export default function DriverReviewScreen() {
 
   return (
     <View
-      className="flex-1 justify-center gap-3 bg-canvas px-4"
+      className="flex-1 justify-center gap-3 bg-transparent px-4"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}
     >
       <Card className="items-center gap-3 px-6 py-10">
