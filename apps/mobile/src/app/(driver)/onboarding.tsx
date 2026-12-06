@@ -221,6 +221,16 @@ function values(form: Form) {
   };
 }
 
+const UPPERCASE_FIELDS = new Set<keyof Form>([
+  'full_name',
+  'motorcycle_plate',
+  'motorcycle_brand',
+  'motorcycle_model',
+  'motorcycle_color',
+  'reference1_name',
+  'reference2_name',
+]);
+
 function fieldErrors(schema: StepSchema, form: Form): FieldErrors {
   const result = schema.safeParse(values(form));
   if (result.success || !result.error) return {};
@@ -337,11 +347,15 @@ export default function DriverOnboardingScreen() {
     setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
-  const field = (key: keyof Form) => ({
-    value: form[key],
-    onChangeText: set(key),
-    error: errors[key],
-  });
+  const field = (key: keyof Form) =>
+    UPPERCASE_FIELDS.has(key)
+      ? {
+          value: form[key],
+          onChangeText: (text: string) => set(key)(text.toLocaleUpperCase('es-CO')),
+          autoCapitalize: 'characters' as const,
+          error: errors[key],
+        }
+      : { value: form[key], onChangeText: set(key), error: errors[key] };
 
   const hasDoc = (key: DriverDocumentKey) => Boolean(assets[key] || driver?.[key]);
 
@@ -463,7 +477,6 @@ export default function DriverOnboardingScreen() {
       body: (
         <TextField
           label="Nombre completo"
-          autoCapitalize="words"
           autoComplete="name"
           textContentType="name"
           {...field('full_name')}
@@ -537,12 +550,7 @@ export default function DriverOnboardingScreen() {
       subtitle: 'Los datos deben coincidir con la tarjeta de propiedad.',
       body: (
         <>
-          <TextField
-            label="Placa"
-            autoCapitalize="characters"
-            maxLength={6}
-            {...field('motorcycle_plate')}
-          />
+          <TextField label="Placa" maxLength={6} {...field('motorcycle_plate')} />
           <TextField label="Marca" {...field('motorcycle_brand')} />
           <TextField label="Modelo" {...field('motorcycle_model')} />
           <TextField
@@ -620,7 +628,7 @@ export default function DriverOnboardingScreen() {
           <Text className="text-[13px] font-semibold uppercase tracking-wider text-secondary">
             Referencia 1
           </Text>
-          <TextField label="Nombre" autoCapitalize="words" {...field('reference1_name')} />
+          <TextField label="Nombre" {...field('reference1_name')} />
           <TextField
             label="Celular"
             keyboardType="phone-pad"
@@ -630,7 +638,7 @@ export default function DriverOnboardingScreen() {
           <Text className="mt-2 text-[13px] font-semibold uppercase tracking-wider text-secondary">
             Referencia 2
           </Text>
-          <TextField label="Nombre" autoCapitalize="words" {...field('reference2_name')} />
+          <TextField label="Nombre" {...field('reference2_name')} />
           <TextField
             label="Celular"
             keyboardType="phone-pad"
