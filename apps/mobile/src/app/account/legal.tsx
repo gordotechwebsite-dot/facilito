@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, Text, View } from 'react-native';
 
 import { AccountScreen } from '@/components/account-screen';
@@ -43,9 +44,14 @@ function Block({ block }: { block: LegalBlock }) {
   return <Rich text={block.text} className="text-[14px] leading-5 text-secondary" />;
 }
 
+const SECTION_TITLES = { terms: 'Términos de Uso', privacy: 'Política de Privacidad' } as const;
+
 export default function LegalScreen() {
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  const only = section === 'terms' || section === 'privacy' ? section : null;
+  const sections = only ? LEGAL_SECTIONS.filter((s) => s.id === only) : LEGAL_SECTIONS;
   return (
-    <AccountScreen title="Términos y condiciones">
+    <AccountScreen title={only ? SECTION_TITLES[only] : 'Términos y condiciones'}>
       <View className="gap-2 px-1">
         <Text className="text-[24px] font-bold text-white">Información Legal de Facilito</Text>
         <Rich text={LEGAL_INTRO} className="text-[14px] leading-5 text-secondary" />
@@ -53,7 +59,7 @@ export default function LegalScreen() {
           Última actualización: {LEGAL_LAST_UPDATED}
         </Text>
       </View>
-      {LEGAL_SECTIONS.map((section) => (
+      {sections.map((section) => (
         <Card key={section.title}>
           <Text className="px-4 py-3 text-[16px] font-semibold text-white">{section.title}</Text>
           <Divider />

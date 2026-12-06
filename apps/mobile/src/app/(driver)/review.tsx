@@ -16,7 +16,7 @@ export default function DriverReviewScreen() {
   useInterval(() => void refresh(), 15_000);
 
   useEffect(() => {
-    if (driver?.status === 'approved') router.replace('/(driver)');
+    if (driver?.status === 'active') router.replace('/(driver)');
   }, [driver?.status]);
 
   const backToPassenger = async () => {
@@ -25,23 +25,23 @@ export default function DriverReviewScreen() {
   };
 
   const content = {
-    pending: {
+    pending_verification: {
       icon: 'time-outline' as const,
-      title: 'Cuenta en revisión',
-      text: 'Estamos verificando tus documentos. Te avisaremos apenas tu cuenta esté aprobada; suele tardar menos de 24 horas.',
+      title: 'Solicitud en revisión',
+      text: 'Recibimos tu solicitud. Vamos a validar tu perfil, tus documentos y tus antecedentes antes de que puedas recibir viajes o favores. Te avisaremos apenas tu cuenta esté aprobada.',
     },
     rejected: {
       icon: 'close-circle-outline' as const,
       title: 'Necesitamos corregir algo',
-      text: driver?.rejection_reason ?? 'Revisa tus documentos y vuelve a enviarlos.',
+      text: driver?.rejection_reason ?? 'Revisa tu solicitud y vuelve a enviarla.',
     },
     suspended: {
       icon: 'pause-circle-outline' as const,
       title: 'Cuenta suspendida',
       text: driver?.rejection_reason ?? 'Comunícate con soporte de Facilito.',
     },
-    approved: { icon: 'checkmark-circle-outline' as const, title: 'Cuenta aprobada', text: '' },
-  }[driver?.status ?? 'pending'];
+    active: { icon: 'checkmark-circle-outline' as const, title: 'Cuenta aprobada', text: '' },
+  }[driver?.status ?? 'pending_verification'];
 
   return (
     <View
@@ -55,7 +55,7 @@ export default function DriverReviewScreen() {
       </Card>
       {driver?.status === 'rejected' ? (
         <PrimaryButton
-          title="Corregir documentos"
+          title="Corregir solicitud"
           onPress={() => router.push('/(driver)/onboarding')}
         />
       ) : null}

@@ -4,6 +4,7 @@ import { Image, Platform, Pressable, Text, View } from 'react-native';
 
 export async function pickImage(
   source: 'camera' | 'library',
+  facing: 'front' | 'back' = 'front',
 ): Promise<ImagePicker.ImagePickerAsset | null> {
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
   if (source === 'camera' && Platform.OS !== 'web') {
@@ -11,7 +12,7 @@ export async function pickImage(
     if (!granted) return null;
     const result = await ImagePicker.launchCameraAsync({
       ...options,
-      cameraType: ImagePicker.CameraType.front,
+      cameraType: facing === 'front' ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
     });
     return result.canceled ? null : (result.assets[0] ?? null);
   }

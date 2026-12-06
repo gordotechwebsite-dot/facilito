@@ -5,6 +5,8 @@ export type LegalBlock =
   | { type: 'li'; text: string; level?: 1 | 2 };
 
 export interface LegalSection {
+  /** Destino de enlaces directos (`/account/legal?section=`). */
+  id?: 'terms' | 'privacy';
   title: string;
   blocks: LegalBlock[];
 }
@@ -21,6 +23,7 @@ export const LEGAL_INTRO =
 
 export const LEGAL_SECTIONS: LegalSection[] = [
   {
+    id: 'terms',
     title: '1. Términos de Uso de la Plataforma',
     blocks: [
       {
@@ -119,6 +122,7 @@ export const LEGAL_SECTIONS: LegalSection[] = [
     ],
   },
   {
+    id: 'privacy',
     title: '4. Aviso de Privacidad y Protección de Datos',
     blocks: [
       {

@@ -7,7 +7,7 @@ import {
   MAX_TOPUP_AMOUNT,
   MIN_TOPUP_AMOUNT,
 } from './constants';
-import { APP_MODES, DRIVER_STATUSES, PAYMENT_METHODS } from './enums';
+import { APP_MODES, DRIVER_STATUSES, LICENSE_CATEGORIES, PAYMENT_METHODS } from './enums';
 
 export const latitudeSchema = z.number().min(-90).max(90);
 export const longitudeSchema = z.number().min(-180).max(180);
@@ -43,24 +43,97 @@ export const profileUpdateSchema = z.object({
 });
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 
-export const driverRegistrationSchema = z.object({
+const referencePhoneSchema = z
+  .string()
+  .trim()
+  .regex(/^3\d{9}$/, 'Celular de 10 dígitos que empiece por 3');
+
+/** Fecha `AAAA-MM-DD` válida que no esté en el futuro. */
+const pastDateSchema = z.iso
+  .date('Fecha inválida (DD/MM/AAAA)')
+  .refine((value) => value >= '1940-01-01' && new Date(`${value}T00:00:00`) <= new Date(), {
+    message: 'Fecha inválida (DD/MM/AAAA)',
+  });
+
+export const driverNameSchema = z.object({
+  full_name: z.string().trim().min(5, 'Escribe tu nombre completo').max(120),
+});
+
+export const driverIdentitySchema = z.object({
+  id_number: z
+    .string()
+    .trim()
+    .regex(/^\d{6,10}$/, 'Número de cédula inválido'),
+  id_issue_date: pastDateSchema,
+});
+
+export const driverContactSchema = z.object({
+  contact_phone: phoneSchema,
+  email: z.email('Correo electrónico inválido').trim().toLowerCase().max(120),
+});
+
+export const driverCitySchema = z.object({
   city_id: z.uuid('Elige tu ciudad'),
+});
+
+export const driverMotorcycleSchema = z.object({
+  motorcycle_plate: motorcyclePlateSchema,
+  motorcycle_brand: z.string().trim().min(2, 'Escribe la marca').max(40),
+  motorcycle_model: z.string().trim().min(1, 'Escribe el modelo').max(40),
+  motorcycle_year: z.coerce
+    .number('Año inválido')
+    .int('Año inválido')
+    .min(1980, 'Año inválido')
+    .max(new Date().getFullYear() + 1, 'Año inválido'),
+  motorcycle_color: z.string().trim().min(3, 'Escribe el color').max(30),
+});
+
+export const driverLicenseSchema = z.object({
   license_number: z
     .string()
     .trim()
     .regex(/^\d{5,20}$/, 'Número de licencia inválido'),
-  motorcycle_brand: z.string().trim().min(2).max(40),
-  motorcycle_model: z.string().trim().min(1).max(40),
-  motorcycle_plate: motorcyclePlateSchema,
-  motorcycle_color: z.string().trim().min(3).max(30),
+  license_category: z.enum(LICENSE_CATEGORIES, 'Elige la categoría de tu licencia'),
+});
+
+export const driverReferencesSchema = z
+  .object({
+    reference1_name: z.string().trim().min(3, 'Escribe el nombre').max(120),
+    reference1_phone: referencePhoneSchema,
+    reference2_name: z.string().trim().min(3, 'Escribe el nombre').max(120),
+    reference2_phone: referencePhoneSchema,
+  })
+  .refine((value) => value.reference1_phone !== value.reference2_phone, {
+    message: 'Usa dos referencias distintas',
+    path: ['reference2_phone'],
+  });
+
+export const driverConsentSchema = z.object({
+  data_consent_accepted: z.literal(true, 'Debes autorizar el tratamiento de tus datos'),
+});
+
+/** Solicitud completa del conductor (sin fotos). La base de datos repite estas validaciones. */
+export const driverRegistrationSchema = z.object({
+  ...driverNameSchema.shape,
+  ...driverIdentitySchema.shape,
+  ...driverContactSchema.shape,
+  ...driverCitySchema.shape,
+  ...driverMotorcycleSchema.shape,
+  ...driverLicenseSchema.shape,
+  ...driverReferencesSchema.shape,
+  ...driverConsentSchema.shape,
 });
 export type DriverRegistrationInput = z.infer<typeof driverRegistrationSchema>;
 
 export const driverDocumentsSchema = z.object({
+  id_front_url: z.string().min(1),
+  id_back_url: z.string().min(1),
+  selfie_url: z.string().min(1),
+  license_url: z.string().min(1),
+  property_card_url: z.string().min(1),
   soat_url: z.string().min(1),
   tecno_url: z.string().min(1),
-  license_url: z.string().min(1),
-  selfie_url: z.string().min(1),
+  motorcycle_photo_url: z.string().min(1),
 });
 export type DriverDocumentsInput = z.infer<typeof driverDocumentsSchema>;
 
@@ -92,10 +165,11 @@ export type WalletTopupInput = z.infer<typeof walletTopupSchema>;
 export const adminDriverReviewSchema = z
   .object({
     driver_id: z.uuid(),
-    status: z.enum(DRIVER_STATUSES).exclude(['pending']),
+    status: z.enum(DRIVER_STATUSES).exclude(['pending_verification']),
     reason: z.string().trim().max(500).optional(),
+    checklist: z.record(z.string(), z.boolean()).default({}),
   })
-  .refine((value) => value.status === 'approved' || Boolean(value.reason), {
+  .refine((value) => value.status === 'active' || Boolean(value.reason), {
     message: 'Indica el motivo',
     path: ['reason'],
   });

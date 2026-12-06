@@ -43,17 +43,26 @@ update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00
 
 insert into public.driver_profiles (
   user_id, city_id, license_number, motorcycle_brand, motorcycle_model, motorcycle_plate,
-  motorcycle_color, soat_url, tecno_url, license_url, selfie_url
+  motorcycle_color, soat_url, tecno_url, license_url, selfie_url, id_number, id_issue_date,
+  contact_phone, email, motorcycle_year, license_category, id_front_url, id_back_url,
+  property_card_url, motorcycle_photo_url, reference1_name, reference1_phone, reference2_name,
+  reference2_phone, data_consent_accepted, data_consent_accepted_at
 )
 select '00000000-0000-0000-0000-0000000000c1', c.id, '1049600000', 'Yamaha', 'FZ 2.0', 'TUN12A', 'Negro',
        '00000000-0000-0000-0000-0000000000c1/soat.pdf',
        '00000000-0000-0000-0000-0000000000c1/tecnomecanica.pdf',
        '00000000-0000-0000-0000-0000000000c1/licencia.jpg',
-       '00000000-0000-0000-0000-0000000000c1/selfie.jpg'
+       '00000000-0000-0000-0000-0000000000c1/selfie.jpg',
+       '1049600000', date '2012-05-14', '+573000000003', 'conductor@facilito.test', 2022, 'A2',
+       '00000000-0000-0000-0000-0000000000c1/cedula-frente.jpg',
+       '00000000-0000-0000-0000-0000000000c1/cedula-reverso.jpg',
+       '00000000-0000-0000-0000-0000000000c1/tarjeta-propiedad.jpg',
+       '00000000-0000-0000-0000-0000000000c1/moto.jpg',
+       'Marta Gómez', '3001112233', 'Jorge Pérez', '3004445566', true, now()
 from public.cities c where c.slug = 'tunja';
 
 update public.driver_profiles
-set status = 'approved', reviewed_by = '00000000-0000-0000-0000-0000000000a1', reviewed_at = now(),
+set status = 'active', reviewed_by = '00000000-0000-0000-0000-0000000000a1', reviewed_at = now(),
     current_location = private.make_point(5.5340, -73.3620),
     nequi_phone = '3000000003', bre_b_key = '@carlosfacilito'
 where user_id = '00000000-0000-0000-0000-0000000000c1';

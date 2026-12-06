@@ -30,7 +30,7 @@ const ITEMS: { icon: IconName; label: string; href: Parameters<typeof router.pus
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const { session, profile, driver, refresh, setMode, signOut } = useSession();
-  const isApprovedDriver = driver?.status === 'approved';
+  const isApprovedDriver = driver?.status === 'active';
   const mode = profile?.active_mode ?? 'passenger';
   const [uploading, setUploading] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(0);
