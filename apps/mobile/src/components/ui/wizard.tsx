@@ -50,7 +50,7 @@ export function WizardStep({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-canvas"
+      className="flex-1 bg-transparent"
     >
       <View style={{ paddingTop: insets.top + 12 }} className="gap-2 px-5">
         <View className="flex-row gap-1" accessibilityLabel={`Paso ${step} de ${total}`}>
