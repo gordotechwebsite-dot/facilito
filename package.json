@@ -1,0 +1,30 @@
+{
+  "name": "facilito",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Facilito: plataforma de transporte urbano en motocicleta (Tunja, Duitama, Sogamoso)",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:mobile": "pnpm --filter @facilito/mobile start",
+    "dev:admin": "pnpm --filter @facilito/admin dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:lint": "supabase db lint --level warning",
+    "db:types": "supabase gen types typescript > packages/shared/src/database.types.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  }
+}

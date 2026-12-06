@@ -1,0 +1,12 @@
+node_modules
+.next
+.expo
+dist
+coverage
+pnpm-lock.yaml
+supabase/.temp
+supabase/migrations
+supabase/seed.sql
+packages/shared/src/database.types.ts
+apps/mobile/ios
+apps/mobile/android

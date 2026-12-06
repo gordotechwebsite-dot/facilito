@@ -1,0 +1,312 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  formatCOP,
+  PAYMENT_METHOD_LABELS,
+  PAYMENT_METHODS,
+  type PaymentMethod,
+} from '@facilito/shared';
+
+import { DarkMap } from '@/components/map/dark-map';
+import { SideMenu } from '@/components/side-menu';
+import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
+import { Card, Divider } from '@/components/ui/card';
+import { clockIn, errorMessage, formatKm } from '@/lib/format';
+import { getRoute, reverseGeocode, type RouteResult } from '@/lib/maps-api';
+import { useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
+import { tripDraft, useTripDraft } from '@/lib/trip-draft';
+import { useCurrentLocation } from '@/lib/use-current-location';
+import { useInterval } from '@/lib/use-interval';
+
+const tabular = { fontVariant: ['tabular-nums' as const] };
+
+export default function PassengerHome() {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const { session } = useSession();
+  const { location } = useCurrentLocation();
+  const { pickup, destination } = useTripDraft();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [quoteResult, setQuoteResult] = useState<{
+    key: string;
+    route: RouteResult;
+    fare: number | null;
+    error: string | null;
+  } | null>(null);
+  const [etaMin, setEtaMin] = useState<number | null | undefined>(undefined);
+  const [payment, setPayment] = useState<PaymentMethod>('cash');
+  const [requesting, setRequesting] = useState(false);
+
+  // Si ya hay un viaje activo, se retoma.
+  useEffect(() => {
+    if (!session) return;
+    supabase
+      .from('rides')
+      .select('id')
+      .eq('passenger_id', session.user.id)
+      .in('status', ['searching', 'accepted', 'arriving', 'in_progress'])
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) router.replace(`/(passenger)/ride/${data.id}`);
+      });
+  }, [session]);
+
+  // La recogida por defecto es la ubicación actual.
+  useEffect(() => {
+    if (!location || tripDraft.get().pickup) return;
+    reverseGeocode(location).then((address) =>
+      tripDraft.set('pickup', { title: 'Ubicación actual', address, coordinate: location }),
+    );
+  }, [location]);
+
+  const pickupPoint = pickup?.coordinate ?? location;
+
+  useInterval(
+    () => {
+      if (!pickupPoint) return;
+      supabase
+        .rpc('nearest_driver_eta', { p_lat: pickupPoint.latitude, p_lng: pickupPoint.longitude })
+        .then(({ data }) => setEtaMin(data ?? null));
+    },
+    20_000,
+    Boolean(pickupPoint),
+  );
+
+  const quoteKey =
+    pickup && destination
+      ? `${pickup.coordinate.latitude},${pickup.coordinate.longitude}>${destination.coordinate.latitude},${destination.coordinate.longitude}`
+      : null;
+  const current = quoteResult && quoteResult.key === quoteKey ? quoteResult : null;
+  const route = current?.route ?? null;
+  const fare = current?.fare ?? null;
+  const quoteError = current?.error ?? null;
+
+  useEffect(() => {
+    if (!pickup || !destination || !quoteKey) return;
+    let cancelled = false;
+    (async () => {
+      const r = await getRoute(pickup.coordinate, destination.coordinate);
+      const { data, error } = await supabase.rpc('estimate_fare', {
+        p_origin_lat: pickup.coordinate.latitude,
+        p_origin_lng: pickup.coordinate.longitude,
+        p_distance_km: Math.round(r.distanceKm * 100) / 100,
+        p_duration_min: r.durationMin,
+      });
+      if (cancelled) return;
+      setQuoteResult({
+        key: quoteKey,
+        route: r,
+        fare: error ? null : Number(data?.[0]?.estimated_fare ?? 0),
+        error: error?.message ?? null,
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quoteKey]);
+
+  const request = async () => {
+    if (!session || !pickup || !destination || !route) return;
+    setRequesting(true);
+    try {
+      const { data, error } = await supabase
+        .from('rides')
+        .insert({
+          passenger_id: session.user.id,
+          // La ciudad y la tarifa las fija el servidor.
+          city_id: '00000000-0000-0000-0000-000000000000',
+          estimated_fare: 0,
+          origin_location: null,
+          dest_location: null,
+          origin_lat: pickup.coordinate.latitude,
+          origin_lng: pickup.coordinate.longitude,
+          origin_address: pickup.address.slice(0, 200),
+          dest_lat: destination.coordinate.latitude,
+          dest_lng: destination.coordinate.longitude,
+          dest_address: `${destination.title} · ${destination.address}`.slice(0, 200),
+          distance_km: Math.round(route.distanceKm * 100) / 100,
+          duration_min: route.durationMin,
+          payment_method: payment,
+        })
+        .select('id')
+        .single();
+      if (error) throw error;
+      router.replace(`/(passenger)/ride/${data.id}`);
+    } catch (e) {
+      Alert.alert('No se pudo pedir el viaje', errorMessage(e));
+    } finally {
+      setRequesting(false);
+    }
+  };
+
+  const mapHeight = Math.round(height * 0.5);
+  const headline =
+    etaMin === undefined
+      ? 'Buscando motos cerca…'
+      : etaMin === null
+        ? 'No hay motos disponibles ahora'
+        : `Una moto puede llegar en ${etaMin} min`;
+
+  return (
+    <View className="flex-1 bg-canvas">
+      <View style={{ height: mapHeight }}>
+        <DarkMap
+          center={pickupPoint ?? { latitude: 5.5353, longitude: -73.3678 }}
+          userLocation={location}
+          route={route ? { coordinates: route.coordinates, variant: 'preview' } : null}
+          pickup={destination ? pickup?.coordinate : null}
+          destination={destination?.coordinate}
+          bottomInset={40}
+          pills={[
+            ...(pickup
+              ? [
+                  {
+                    coordinate: pickup.coordinate,
+                    label: 'Recogida',
+                    onPress: () => router.push('/(passenger)/search?target=pickup'),
+                  },
+                ]
+              : []),
+            ...(destination
+              ? [
+                  {
+                    coordinate: destination.coordinate,
+                    label: 'Destino',
+                    onPress: () => router.push('/(passenger)/search?target=destination'),
+                  },
+                ]
+              : []),
+          ]}
+        />
+        <View
+          className="absolute inset-x-4 flex-row justify-between"
+          style={{ top: insets.top + 8 }}
+        >
+          {destination ? (
+            <FloatingButton
+              icon="chevron-back"
+              label="Atrás"
+              onPress={() => tripDraft.set('destination', null)}
+            />
+          ) : (
+            <View />
+          )}
+          <FloatingButton icon="menu" label="Menú" onPress={() => setMenuOpen(true)} />
+        </View>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
+      >
+        <Card>
+          <Text className="py-4 text-center text-[17px] font-semibold text-white" style={tabular}>
+            {headline}
+          </Text>
+          <Divider />
+          <Pressable
+            className="flex-row items-center gap-3 px-4 py-3.5 active:opacity-60"
+            onPress={() => router.push('/(passenger)/search?target=pickup')}
+          >
+            <View className="h-2.5 w-2.5 rounded-full bg-white" />
+            <View className="flex-1">
+              <Text className="text-[16px] font-medium text-white" numberOfLines={1}>
+                {pickup?.address ?? 'Ubicando…'}
+              </Text>
+              <Text className="text-[13px] text-secondary">Recogida · Toca para editar</Text>
+            </View>
+            {etaMin ? (
+              <Text className="text-[15px] font-semibold text-white" style={tabular}>
+                {clockIn(etaMin)}
+              </Text>
+            ) : null}
+          </Pressable>
+          <Text className="pl-[19px] text-[13px] text-secondary">↓</Text>
+          <Pressable
+            className="flex-row items-center gap-3 px-4 py-3.5 active:opacity-60"
+            onPress={() => router.push('/(passenger)/search?target=destination')}
+          >
+            <View className="h-2.5 w-2.5 rounded-sm border-2 border-white" />
+            <View className="flex-1">
+              <Text className="text-[16px] font-medium text-white" numberOfLines={1}>
+                {destination?.title ?? '¿A dónde vas?'}
+              </Text>
+              <Text className="text-[13px] text-secondary" numberOfLines={1}>
+                {destination?.address ?? 'Busca una dirección o lugar'}
+              </Text>
+            </View>
+            {destination && route ? (
+              <Text className="text-[15px] font-semibold text-white" style={tabular}>
+                {clockIn((etaMin ?? 0) + route.durationMin)}
+              </Text>
+            ) : (
+              <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+            )}
+          </Pressable>
+        </Card>
+
+        {destination ? (
+          <Card>
+            <View className="flex-row">
+              <View className="flex-1 gap-1 p-4">
+                <Text className="text-[13px] text-secondary">Categoría</Text>
+                <View className="flex-row items-center gap-2">
+                  <Ionicons name="bicycle" size={18} color="#FFFFFF" />
+                  <Text className="text-[16px] font-semibold text-white">Facilito Moto</Text>
+                </View>
+                <Text className="text-[22px] font-semibold text-white" style={tabular}>
+                  {fare !== null ? formatCOP(fare) : '—'}
+                </Text>
+                {route ? (
+                  <Text className="text-[12px] text-secondary" style={tabular}>
+                    {formatKm(route.distanceKm)} · {route.durationMin} min
+                  </Text>
+                ) : null}
+              </View>
+              <View className="w-px bg-divider" />
+              <View className="flex-1 gap-2 p-4">
+                <Text className="text-[13px] text-secondary">Pago</Text>
+                {PAYMENT_METHODS.map((m) => (
+                  <Pressable
+                    key={m}
+                    onPress={() => setPayment(m)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: payment === m }}
+                    className={`flex-row items-center justify-between rounded-xl border px-3 py-2 ${payment === m ? 'border-white' : 'border-line'}`}
+                  >
+                    <Text
+                      className={`text-[14px] font-semibold ${payment === m ? 'text-white' : 'text-secondary'}`}
+                    >
+                      {PAYMENT_METHOD_LABELS[m]}
+                    </Text>
+                    {payment === m ? <Ionicons name="checkmark" size={16} color="#FFFFFF" /> : null}
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+            <Divider />
+            <View className="p-4">
+              {quoteError ? (
+                <Text className="mb-3 text-[14px] text-danger">{quoteError}</Text>
+              ) : null}
+              <PrimaryButton
+                title={
+                  fare !== null ? `Confirmar Facilito · ${formatCOP(fare)}` : 'Calculando tarifa…'
+                }
+                disabled={fare === null || Boolean(quoteError)}
+                loading={requesting}
+                onPress={request}
+              />
+            </View>
+          </Card>
+        ) : null}
+      </ScrollView>
+      <SideMenu visible={menuOpen} onClose={() => setMenuOpen(false)} />
+    </View>
+  );
+}

@@ -57,3 +57,16 @@ Para crear el primer administrador en producción (SQL Editor de Supabase):
 ```sql
 update public.profiles set role = 'admin' where id = '<uuid-del-usuario>';
 ```
+
+## App móvil (`apps/mobile`)
+
+Estética oscura tipo Tesla Robotaxi (canvas `#000000`, tarjetas `#121212`, ruta activa `#D4B886`).
+
+- **Pasajero:** cotización con ruta real (Google Routes API), pago en Efectivo/Nequi/Bre-B, viaje en curso con datos del conductor, cambio de destino y calificación.
+- **Conductor:** registro con documentos (KYC), "Cuenta en revisión", conectarse/desconectarse según saldo, recarga de créditos con comprobante, viaje entrante con temporizador, navegación externa (Apple Maps / Google Maps / Waze).
+
+Variables en `apps/mobile/.env.local` (ver `.env.example`). `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` necesita Maps SDK for iOS, Routes API, Places API (New) y Geocoding API; restrínjala al bundle id `co.facilito.app`.
+
+En local, el inicio de sesión por celular usa códigos fijos (`123456`) para `3000000002` (pasajero) y `3000000003` (conductor).
+
+Compilar para TestFlight: `cd apps/mobile && npx eas-cli@latest build --platform ios --profile production` y luego `npx eas-cli@latest submit --platform ios`. La clave de Google Maps se configura como variable de entorno de EAS.
