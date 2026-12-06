@@ -1,6 +1,7 @@
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
 import { driverRegistrationSchema, STORAGE_BUCKETS } from '@facilito/shared';
@@ -35,8 +36,69 @@ const DOCS: { key: DocKey; title: string; subtitle: string; source: 'camera' | '
   { key: 'selfie_url', title: 'Selfie', subtitle: 'Rostro de frente, sin casco', source: 'camera' },
 ];
 
+const ICON_COLOR = '#D4B886';
+
+const STEPS: { icon: ReactElement; title: string; text: string }[] = [
+  {
+    icon: <FontAwesome5 name="motorcycle" size={18} color={ICON_COLOR} />,
+    title: 'Tu moto',
+    text: 'Marca, modelo, placa y color.',
+  },
+  {
+    icon: <Ionicons name="document-text-outline" size={22} color={ICON_COLOR} />,
+    title: 'Documentos',
+    text: 'Licencia, SOAT, tecnomecánica y una selfie.',
+  },
+  {
+    icon: <Ionicons name="time-outline" size={22} color={ICON_COLOR} />,
+    title: 'Revisión',
+    text: 'Verificamos tu cuenta en menos de 24 horas.',
+  },
+];
+
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/(passenger)');
+}
+
+function DriverIntro({ onContinue }: { onContinue: () => void }) {
+  return (
+    <Screen header={<FloatingButton icon="chevron-back" label="Atrás" onPress={goBack} />}>
+      <View className="mt-6 mb-4 gap-3">
+        <Text className="text-[13px] font-semibold uppercase tracking-wider text-champagne">
+          Socio conductor
+        </Text>
+        <Text className="text-[30px] font-bold leading-9 text-white">
+          Estás a punto de iniciar tu registro como socio conductor
+        </Text>
+        <Text className="text-[15px] leading-5 text-secondary">
+          Ten a la mano lo siguiente. Toma unos cinco minutos.
+        </Text>
+      </View>
+
+      <Card>
+        {STEPS.map((step, i) => (
+          <View key={step.title}>
+            {i > 0 ? <Divider className="mx-4" /> : null}
+            <View className="flex-row items-center gap-4 px-4 py-4">
+              <View className="w-6 items-center">{step.icon}</View>
+              <View className="flex-1 gap-0.5">
+                <Text className="text-[16px] font-semibold text-white">{step.title}</Text>
+                <Text className="text-[14px] text-secondary">{step.text}</Text>
+              </View>
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      <PrimaryButton title="Continuar" className="mt-4" onPress={onContinue} />
+    </Screen>
+  );
+}
+
 export default function DriverOnboardingScreen() {
   const { session, driver, refresh } = useSession();
+  const [started, setStarted] = useState(Boolean(driver));
   const [cities, setCities] = useState<{ id: string; name: string }[]>([]);
   const [cityId, setCityId] = useState(driver?.city_id ?? '');
   const [form, setForm] = useState({
@@ -121,16 +183,10 @@ export default function DriverOnboardingScreen() {
     }
   };
 
+  if (!started) return <DriverIntro onContinue={() => setStarted(true)} />;
+
   return (
-    <Screen
-      header={
-        <FloatingButton
-          icon="chevron-back"
-          label="Atrás"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(passenger)'))}
-        />
-      }
-    >
+    <Screen header={<FloatingButton icon="chevron-back" label="Atrás" onPress={goBack} />}>
       <View className="mb-2">
         <Text className="text-[30px] font-bold text-white">Conduce con Facilito</Text>
         <Text className="mt-1 text-[15px] text-secondary">
