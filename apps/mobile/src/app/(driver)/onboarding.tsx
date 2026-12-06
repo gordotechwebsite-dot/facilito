@@ -61,7 +61,7 @@ export default function DriverOnboardingScreen() {
       .order('name')
       .then(({ data }) => {
         setCities(data ?? []);
-        if (!cityId && data?.[0]) setCityId(data[0].id);
+        if (data?.[0] && !data.some((c) => c.id === cityId)) setCityId(data[0].id);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
