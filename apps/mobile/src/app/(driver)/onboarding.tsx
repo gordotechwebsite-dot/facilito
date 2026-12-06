@@ -2,7 +2,7 @@ import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { router } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
-import { Alert, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Switch, Text, View } from 'react-native';
 
 import {
   DRIVER_CITY_SLUGS,
@@ -367,6 +367,10 @@ export default function DriverOnboardingScreen() {
         setStepError(null);
       }
     };
+    if (Platform.OS === 'web') {
+      void pick('library');
+      return;
+    }
     Alert.alert(doc.label, undefined, [
       { text: 'Tomar foto', onPress: () => void pick('camera') },
       { text: 'Elegir de la galería', onPress: () => void pick('library') },
@@ -409,11 +413,6 @@ export default function DriverOnboardingScreen() {
           );
       }
       const { full_name, ...data } = parsed.data;
-      const { error: nameError } = await supabase
-        .from('profiles')
-        .update({ full_name })
-        .eq('id', userId);
-      if (nameError) throw nameError;
       const row = {
         ...data,
         ...docs,
@@ -424,6 +423,11 @@ export default function DriverOnboardingScreen() {
         ? await supabase.from('driver_profiles').update(row).eq('user_id', userId)
         : await supabase.from('driver_profiles').insert({ user_id: userId, ...row });
       if (e) throw e.code === '23505' ? new Error('Esa placa ya está registrada.') : e;
+      const { error: nameError } = await supabase
+        .from('profiles')
+        .update({ full_name })
+        .eq('id', userId);
+      if (nameError) throw nameError;
       await refresh();
       router.replace('/(driver)/review');
     } catch (e) {
