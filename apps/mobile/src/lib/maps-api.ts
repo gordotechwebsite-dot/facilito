@@ -94,12 +94,15 @@ export async function getRoute(origin: LatLng, destination: LatLng): Promise<Rou
   return straightRoute(origin, destination);
 }
 
-/** Sugerencias de lugares cerca de la ciudad (Google Places API New o geocodificador local). */
-export async function searchPlaces(
-  query: string,
-  near: LatLng,
-  cityName: string,
-): Promise<PlaceSuggestion[]> {
+/** Zona de operación: Tunja, Paipa, Duitama, Santa Rosa de Viterbo, Sogamoso y las vías entre ellas. */
+const SERVICE_REGION = {
+  low: { latitude: 5.42, longitude: -73.5 },
+  high: { latitude: 5.98, longitude: -72.82 },
+};
+const REGION_LABEL = 'Boyacá, Colombia';
+
+/** Sugerencias de lugares en la zona de operación (Google Places API New o geocodificador local). */
+export async function searchPlaces(query: string, near: LatLng): Promise<PlaceSuggestion[]> {
   const text = query.trim();
   if (text.length < 3) return [];
 
@@ -112,7 +115,8 @@ export async function searchPlaces(
           input: text,
           languageCode: 'es',
           includedRegionCodes: ['co'],
-          locationBias: { circle: { center: near, radius: 15000 } },
+          locationRestriction: { rectangle: SERVICE_REGION },
+          origin: near,
         }),
       });
       if (response.ok) {
@@ -140,7 +144,16 @@ export async function searchPlaces(
   }
 
   if (Platform.OS === 'web') {
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=co&q=${encodeURIComponent(`${text}, ${cityName}, Boyacá`)}`;
+    const { low, high } = SERVICE_REGION;
+    const params = new URLSearchParams({
+      format: 'jsonv2',
+      limit: '6',
+      countrycodes: 'co',
+      q: text + ', ' + REGION_LABEL,
+      viewbox: [low.longitude, high.latitude, high.longitude, low.latitude].join(','),
+      bounded: '1',
+    });
+    const url = 'https://nominatim.openstreetmap.org/search?' + params.toString();
     const response = await fetch(url);
     if (!response.ok) return [];
     const json = (await response.json()) as {
@@ -158,11 +171,11 @@ export async function searchPlaces(
     }));
   }
 
-  const results = await Location.geocodeAsync(`${text}, ${cityName}, Boyacá, Colombia`);
+  const results = await Location.geocodeAsync(text + ', ' + REGION_LABEL);
   return results.slice(0, 5).map((r, i) => ({
     id: `geo-${i}-${r.latitude}`,
     title: text,
-    subtitle: `${cityName}, Boyacá`,
+    subtitle: REGION_LABEL,
     coordinate: { latitude: r.latitude, longitude: r.longitude },
   }));
 }

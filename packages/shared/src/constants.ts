@@ -12,7 +12,7 @@ export const CURRENCY = 'COP';
 export const LOCALE = 'es-CO';
 export const TIMEZONE = 'America/Bogota';
 
-export type CitySlug = 'tunja' | 'duitama' | 'sogamoso';
+export type CitySlug = 'tunja' | 'paipa' | 'duitama' | 'santa-rosa-de-viterbo' | 'sogamoso';
 
 export interface CityInfo {
   slug: CitySlug;
@@ -29,11 +29,23 @@ export const CITIES: Record<CitySlug, CityInfo> = {
     department: 'Boyacá',
     center: { lat: 5.5353, lng: -73.3678 },
   },
+  paipa: {
+    slug: 'paipa',
+    name: 'Paipa',
+    department: 'Boyacá',
+    center: { lat: 5.78, lng: -73.1175 },
+  },
   duitama: {
     slug: 'duitama',
     name: 'Duitama',
     department: 'Boyacá',
     center: { lat: 5.8289, lng: -73.0336 },
+  },
+  'santa-rosa-de-viterbo': {
+    slug: 'santa-rosa-de-viterbo',
+    name: 'Santa Rosa de Viterbo',
+    department: 'Boyacá',
+    center: { lat: 5.8747, lng: -72.9822 },
   },
   sogamoso: {
     slug: 'sogamoso',
@@ -109,7 +121,7 @@ export const CO_MOTORCYCLE_PLATE_REGEX = /^[A-Z]{3}\d{2}[A-Z]$/;
 
 export const MIN_TOPUP_AMOUNT = 10_000;
 export const MAX_TOPUP_AMOUNT = 2_000_000;
-export const MAX_RIDE_DISTANCE_KM = 60;
+export const MAX_RIDE_DISTANCE_KM = 150;
 export const FARE_ROUNDING_STEP = 100;
 
 /** Velocidad urbana promedio en moto para estimar tiempos de llegada. */
@@ -127,3 +139,7 @@ export const COMPANY_PAYMENT_ACCOUNTS = {
 } as const;
 
 export const SUPPORT_EMERGENCY_NUMBER = '123';
+
+/** Contacto de soporte. El WhatsApp es un valor de ejemplo: reemplazar antes de publicar. */
+export const SUPPORT_WHATSAPP = '573000000000';
+export const SUPPORT_EMAIL = 'contacto@logixgroup.co';

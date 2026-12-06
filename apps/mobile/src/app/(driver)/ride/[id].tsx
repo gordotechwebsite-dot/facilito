@@ -20,6 +20,7 @@ import { Card, Divider } from '@/components/ui/card';
 import { errorMessage, formatKm } from '@/lib/format';
 import { type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
+import { getPreferences } from '@/lib/preferences';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { useCurrentLocation } from '@/lib/use-current-location';
@@ -35,8 +36,8 @@ interface RidePassenger {
   rating_avg: number;
 }
 
-/** Abre la navegación externa hacia un punto. */
-function openNavigation(point: LatLng) {
+/** Abre la navegación externa hacia un punto (usa la app preferida si hay una). */
+async function openNavigation(point: LatLng) {
   const { latitude: lat, longitude: lng } = point;
   const open = async (app: string, fallback: string) => {
     const ok = await Linking.canOpenURL(app).catch(() => false);
@@ -69,6 +70,13 @@ function openNavigation(point: LatLng) {
     },
     { text: 'Cancelar', style: 'cancel' as const },
   ];
+  const { navApp } = await getPreferences();
+  const preferred = { apple: 'Apple Maps', google: 'Google Maps', waze: 'Waze', ask: null }[navApp];
+  const option = options.find((o) => o.text === preferred);
+  if (option && 'onPress' in option && option.onPress) {
+    option.onPress();
+    return;
+  }
   Alert.alert('Abrir navegación', 'Elige una aplicación', options);
 }
 

@@ -74,7 +74,7 @@ export default function SignInScreen() {
       <View className="mt-16 mb-8">
         <Text className="text-[40px] font-bold tracking-tight text-white">Facilito</Text>
         <Text className="mt-2 text-[17px] text-secondary">
-          Tu moto en minutos en Tunja, Duitama y Sogamoso.
+          Tu moto en minutos en Tunja, Paipa, Duitama, Santa Rosa y Sogamoso.
         </Text>
       </View>
 
