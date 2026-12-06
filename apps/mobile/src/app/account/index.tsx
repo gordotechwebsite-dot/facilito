@@ -33,6 +33,8 @@ export default function AccountScreen() {
   const isApprovedDriver = driver?.status === 'approved';
   const mode = profile?.active_mode ?? 'passenger';
   const [uploading, setUploading] = useState(false);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
 
   const changePhoto = async () => {
     if (!session) return;
@@ -89,125 +91,140 @@ export default function AccountScreen() {
       <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
         <FloatingButton icon="chevron-back" label="Atrás" onPress={() => router.back()} />
       </View>
+      {/* Sin desplazamiento: solo se activa si la pantalla es más pequeña que el contenido. */}
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 24 }}
+        bounces={false}
+        scrollEnabled={contentHeight > viewportHeight}
+        onLayout={(e) => setViewportHeight(e.nativeEvent.layout.height)}
+        onContentSizeChange={(_, h) => setContentHeight(h)}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'space-between',
+          paddingHorizontal: 16,
+          paddingTop: 4,
+          paddingBottom: insets.bottom + 8,
+          gap: 12,
+        }}
       >
-        <View className="items-center gap-4 pb-4">
-          <Pressable
-            onPress={() => void changePhoto()}
-            accessibilityRole="button"
-            accessibilityLabel="Cambiar foto de perfil"
-            className="active:opacity-80"
-          >
-            <View className="h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line bg-surface">
-              {profile?.avatar_url ? (
-                <Image
-                  source={{ uri: profile.avatar_url }}
-                  style={{ width: '100%', height: '100%' }}
-                  contentFit="cover"
-                />
-              ) : (
-                <Ionicons name="person" size={56} color="#525252" />
-              )}
-              {uploading ? (
-                <View className="absolute inset-0 items-center justify-center bg-black/60">
-                  <ActivityIndicator color="#FFFFFF" />
-                </View>
-              ) : null}
-            </View>
-            <View className="absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-2 border-black bg-white">
-              <Ionicons name="add" size={20} color="#000000" />
-            </View>
-          </Pressable>
-          <View className="items-center">
-            <Text className="text-[22px] font-semibold text-white">
-              {profile?.full_name || 'Usuario Facilito'}
-            </Text>
-            <Text
-              className="mt-1 text-[14px] text-secondary"
-              style={{ fontVariant: ['tabular-nums'] }}
+        <View className="gap-3">
+          <View className="items-center gap-2">
+            <Pressable
+              onPress={() => void changePhoto()}
+              accessibilityRole="button"
+              accessibilityLabel="Cambiar foto de perfil"
+              className="active:opacity-80"
             >
-              ★ {Number(profile?.rating_avg ?? 5).toFixed(2)}
-            </Text>
-          </View>
-        </View>
-
-        <View className="gap-2">
-          <Segmented
-            value={mode}
-            onChange={(v) => void switchMode(v)}
-            options={[
-              { value: 'passenger', label: 'Modo Pasajero' },
-              { value: 'driver', label: 'Modo Conductor' },
-            ]}
-          />
-          {!isApprovedDriver ? (
-            <Text className="px-1 text-[12px] text-secondary">
-              {driver
-                ? 'Tu cuenta de conductor está en revisión.'
-                : 'Regístrate como conductor para ganar dinero con tu moto.'}
-            </Text>
-          ) : null}
-        </View>
-
-        {isApprovedDriver ? (
-          <Card>
-            <View className="flex-row items-center justify-between px-4 py-4">
-              <Text className="text-[15px] text-secondary">Saldo de créditos</Text>
+              <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-line bg-surface">
+                {profile?.avatar_url ? (
+                  <Image
+                    source={{ uri: profile.avatar_url }}
+                    style={{ width: '100%', height: '100%' }}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <Ionicons name="person" size={40} color="#525252" />
+                )}
+                {uploading ? (
+                  <View className="absolute inset-0 items-center justify-center bg-black/60">
+                    <ActivityIndicator color="#FFFFFF" />
+                  </View>
+                ) : null}
+              </View>
+              <View className="absolute -bottom-0.5 -right-0.5 h-7 w-7 items-center justify-center rounded-full border-2 border-black bg-white">
+                <Ionicons name="add" size={18} color="#000000" />
+              </View>
+            </Pressable>
+            <View className="items-center">
+              <Text className="text-[20px] font-semibold text-white">
+                {profile?.full_name || 'Usuario Facilito'}
+              </Text>
               <Text
-                className="text-[17px] font-semibold text-champagne"
+                className="text-[13px] text-secondary"
                 style={{ fontVariant: ['tabular-nums'] }}
               >
-                {formatCOP(Number(driver?.credit_balance ?? 0))}
+                ★ {Number(profile?.rating_avg ?? 5).toFixed(2)}
               </Text>
             </View>
-            <Divider />
-            <Pressable
-              onPress={() => router.push('/(driver)/topup')}
-              accessibilityRole="button"
-              className="flex-row items-center gap-4 px-4 py-4 active:opacity-60"
-            >
-              <Ionicons name="wallet-outline" size={22} color="#FFFFFF" />
-              <Text className="flex-1 text-[16px] font-medium text-white">Recargar créditos</Text>
-              <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
-            </Pressable>
-          </Card>
-        ) : null}
+          </View>
 
-        {!driver ? (
-          <Card>
-            <Pressable
-              onPress={() => router.push('/(driver)/onboarding')}
-              accessibilityRole="button"
-              className="flex-row items-center gap-4 px-4 py-4 active:opacity-60"
-            >
-              <FontAwesome5 name="motorcycle" size={18} color="#FFFFFF" />
-              <Text className="flex-1 text-[16px] font-medium text-white">
-                Quiero ser conductor
+          <View className="gap-2">
+            <Segmented
+              value={mode}
+              onChange={(v) => void switchMode(v)}
+              options={[
+                { value: 'passenger', label: 'Modo Pasajero' },
+                { value: 'driver', label: 'Modo Conductor' },
+              ]}
+            />
+            {!isApprovedDriver ? (
+              <Text className="px-1 text-[12px] text-secondary">
+                {driver
+                  ? 'Tu cuenta de conductor está en revisión.'
+                  : 'Regístrate como conductor para ganar dinero con tu moto.'}
               </Text>
-              <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
-            </Pressable>
-          </Card>
-        ) : null}
+            ) : null}
+          </View>
 
-        <Card>
-          {ITEMS.map((item, i) => (
-            <View key={item.label}>
-              {i > 0 ? <Divider /> : null}
+          {isApprovedDriver ? (
+            <Card>
               <Pressable
-                onPress={() => router.push(item.href)}
+                onPress={() => router.push('/(driver)/topup')}
                 accessibilityRole="button"
-                className="flex-row items-center gap-4 px-4 py-4 active:opacity-60"
+                accessibilityLabel="Recargar créditos"
+                className="flex-row items-center gap-4 px-4 py-3 active:opacity-60"
               >
-                <Ionicons name={item.icon} size={22} color="#FFFFFF" />
-                <Text className="flex-1 text-[16px] font-medium text-white">{item.label}</Text>
+                <Ionicons name="wallet-outline" size={20} color="#D4B886" />
+                <View className="flex-1">
+                  <Text className="text-[12px] text-secondary">Saldo de créditos</Text>
+                  <Text
+                    className="text-[16px] font-semibold text-champagne"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {formatCOP(Number(driver?.credit_balance ?? 0))}
+                  </Text>
+                </View>
+                <Text className="text-[14px] font-semibold text-white">Recargar</Text>
                 <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
               </Pressable>
-            </View>
-          ))}
-        </Card>
+            </Card>
+          ) : null}
 
-        <View className="mt-2 items-center">
+          {!driver ? (
+            <Card>
+              <Pressable
+                onPress={() => router.push('/(driver)/onboarding')}
+                accessibilityRole="button"
+                className="flex-row items-center gap-4 px-4 py-3 active:opacity-60"
+              >
+                <FontAwesome5 name="motorcycle" size={18} color="#FFFFFF" />
+                <Text className="flex-1 text-[16px] font-medium text-white">
+                  Quiero ser conductor
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+              </Pressable>
+            </Card>
+          ) : null}
+
+          <Card>
+            {ITEMS.map((item, i) => (
+              <View key={item.label}>
+                {i > 0 ? <Divider /> : null}
+                <Pressable
+                  onPress={() => router.push(item.href)}
+                  accessibilityRole="button"
+                  className="flex-row items-center gap-4 px-4 py-3 active:opacity-60"
+                >
+                  <Ionicons name={item.icon} size={20} color="#FFFFFF" />
+                  <Text className="flex-1 text-[16px] font-medium text-white">{item.label}</Text>
+                  <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+                </Pressable>
+              </View>
+            ))}
+          </Card>
+        </View>
+
+        <View className="items-center gap-1">
           <Pressable
             onPress={confirmSignOut}
             accessibilityRole="button"
@@ -215,15 +232,14 @@ export default function AccountScreen() {
           >
             <Text className="text-[15px] font-semibold text-black">Cerrar sesión</Text>
           </Pressable>
+          <Pressable
+            onPress={() => router.push('/account/legal')}
+            accessibilityRole="link"
+            className="py-2 active:opacity-60"
+          >
+            <Text className="text-[13px] text-secondary underline">Términos y condiciones</Text>
+          </Pressable>
         </View>
-
-        <Pressable
-          onPress={() => router.push('/account/legal')}
-          accessibilityRole="link"
-          className="items-center py-3 active:opacity-60"
-        >
-          <Text className="text-[13px] text-secondary underline">Términos y condiciones</Text>
-        </Pressable>
       </ScrollView>
     </View>
   );
