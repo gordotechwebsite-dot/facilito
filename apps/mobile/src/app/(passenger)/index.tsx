@@ -280,7 +280,6 @@ export default function PassengerHome() {
           <Card>
             <View className="flex-row">
               <View className="flex-1 gap-1 p-4">
-                <Text className="text-[13px] text-secondary">Categoría</Text>
                 <View className="flex-row items-center gap-2">
                   <FontAwesome5 name="motorcycle" size={16} color="#FFFFFF" />
                   <Text className="text-[16px] font-semibold text-white">Facilito Moto</Text>
