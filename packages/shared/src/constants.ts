@@ -140,6 +140,6 @@ export const COMPANY_PAYMENT_ACCOUNTS = {
 
 export const SUPPORT_EMERGENCY_NUMBER = '123';
 
-/** Contacto de soporte. El WhatsApp es un valor de ejemplo: reemplazar antes de publicar. */
-export const SUPPORT_WHATSAPP = '573000000000';
+/** Contacto de soporte (WhatsApp, formato internacional sin +). */
+export const SUPPORT_WHATSAPP = '12082800527';
 export const SUPPORT_EMAIL = 'contacto@logixgroup.co';
