@@ -1,0 +1,97 @@
+import { useEffect, useRef } from 'react';
+import MapView, { Marker, Polyline, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
+
+import { DARK_MAP_STYLE } from '@/lib/map-style';
+import { hasGoogleMaps } from '@/lib/maps-api';
+
+import { MapPill, MotoMarker, RoutePin, UserLocationDot } from './markers';
+import type { DarkMapProps } from './types';
+
+const DELTA = 0.02;
+
+export function DarkMap({
+  center,
+  userLocation,
+  route,
+  pickup,
+  destination,
+  moto,
+  pills = [],
+  bottomInset = 40,
+}: DarkMapProps) {
+  const ref = useRef<MapView>(null);
+  const routeKey = route ? `${route.coordinates.length}-${route.coordinates[0]?.latitude}` : '';
+
+  useEffect(() => {
+    const points = [...(route?.coordinates ?? []), pickup, destination, moto].filter(
+      (p): p is NonNullable<typeof p> => Boolean(p),
+    );
+    if (points.length >= 2) {
+      ref.current?.fitToCoordinates(points, {
+        edgePadding: { top: 120, right: 60, bottom: bottomInset, left: 60 },
+        animated: true,
+      });
+    } else {
+      ref.current?.animateToRegion({ ...center, latitudeDelta: DELTA, longitudeDelta: DELTA }, 400);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeKey, center.latitude, center.longitude, pickup?.latitude, destination?.latitude]);
+
+  const routeColor = route?.variant === 'active' ? '#D4B886' : '#FFFFFF';
+
+  return (
+    <MapView
+      ref={ref}
+      style={{ flex: 1 }}
+      provider={hasGoogleMaps ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
+      customMapStyle={DARK_MAP_STYLE}
+      userInterfaceStyle="dark"
+      showsPointsOfInterests={false}
+      showsBuildings={false}
+      showsCompass={false}
+      toolbarEnabled={false}
+      pitchEnabled={false}
+      initialRegion={{ ...center, latitudeDelta: DELTA, longitudeDelta: DELTA }}
+    >
+      {route && route.coordinates.length > 1 ? (
+        <Polyline
+          coordinates={route.coordinates}
+          strokeColor={routeColor}
+          strokeWidth={4}
+          lineCap="round"
+          lineJoin="round"
+        />
+      ) : null}
+      {userLocation ? (
+        <Marker coordinate={userLocation} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+          <UserLocationDot />
+        </Marker>
+      ) : null}
+      {pickup ? (
+        <Marker coordinate={pickup} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+          <RoutePin variant={route?.variant ?? 'preview'} />
+        </Marker>
+      ) : null}
+      {destination ? (
+        <Marker coordinate={destination} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+          <RoutePin variant={route?.variant ?? 'preview'} />
+        </Marker>
+      ) : null}
+      {moto ? (
+        <Marker coordinate={moto} anchor={{ x: 0.5, y: 0.5 }}>
+          <MotoMarker />
+        </Marker>
+      ) : null}
+      {pills.map((pill) => (
+        <Marker
+          key={pill.label}
+          coordinate={pill.coordinate}
+          anchor={{ x: 0.5, y: 1 }}
+          onPress={pill.onPress}
+        >
+          <MapPill label={pill.label} />
+        </Marker>
+      ))}
+    </MapView>
+  );
+}

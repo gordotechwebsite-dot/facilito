@@ -46,7 +46,8 @@ from public.cities c where c.slug = 'tunja';
 
 update public.driver_profiles
 set status = 'approved', reviewed_by = '00000000-0000-0000-0000-0000000000a1', reviewed_at = now(),
-    current_location = private.make_point(5.5340, -73.3620)
+    current_location = private.make_point(5.5340, -73.3620),
+    nequi_phone = '3000000003', bre_b_key = '@carlosfacilito'
 where user_id = '00000000-0000-0000-0000-0000000000c1';
 
 update public.profiles set role = 'driver' where id = '00000000-0000-0000-0000-0000000000c1';
