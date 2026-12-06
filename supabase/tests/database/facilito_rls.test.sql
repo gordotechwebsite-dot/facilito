@@ -38,14 +38,14 @@ select is(
   0, 'todas las tablas públicas tienen RLS');
 select is(
   (select array_agg(slug order by slug) from cities where is_active),
-  array['duitama', 'sogamoso', 'tunja'], 'semillas de las 3 ciudades');
+  array['duitama', 'paipa', 'santa-rosa-de-viterbo', 'sogamoso', 'tunja'], 'semillas de las 5 ciudades');
 select ok(
   (select private.city_for_point(5.5353, -73.3678) = (select id from cities where slug = 'tunja')),
   'el centro de Tunja cae en Tunja');
 
 -- 2. Anónimo
 set local role anon;
-select is((select count(*)::int from cities), 3, 'anónimo ve ciudades activas');
+select is((select count(*)::int from cities), 5, 'anónimo ve ciudades activas');
 select throws_ok('select count(*) from profiles', '42501', null, 'anónimo no puede leer perfiles');
 reset role;
 

@@ -1,6 +1,6 @@
 # Facilito
 
-Plataforma de transporte urbano en motocicleta para **Tunja, Duitama y Sogamoso** (Boyacá, Colombia).
+Plataforma de transporte en motocicleta para **Tunja, Paipa, Duitama, Santa Rosa de Viterbo y Sogamoso** (Boyacá, Colombia). Los viajes inician dentro de una ciudad activa (se cobra con la tarifa de esa ciudad) y pueden terminar en cualquier punto del corredor entre ellas.
 
 ## Estructura
 

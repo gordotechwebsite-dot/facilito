@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(16);
+select plan(19);
 
 create function pg_temp.login(p_user uuid) returns void language plpgsql as $$
 begin
@@ -20,6 +20,7 @@ values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000
         'authenticated', 'authenticated', 'otro@facilito.test', '{"full_name":"Otro Pasajero"}');
 
 -- ETA del conductor más cercano
+update driver_profiles set location_updated_at = now() where user_id = :conductor;
 select pg_temp.login(:pasajero);
 select is(nearest_driver_eta(5.5353, -73.3678), null, 'sin conductores en línea no hay ETA');
 select pg_temp.login(:conductor);
@@ -79,6 +80,21 @@ select lives_ok($$select rate_ride((select id from rides where passenger_id = au
   'el pasajero califica el viaje completado');
 select throws_ok($$select rate_ride((select id from rides where passenger_id = auth.uid()), 5::smallint)$$,
   'P0001', null, 'un viaje solo se califica una vez');
+
+-- Viajes entre ciudades
+select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
+select ok(private.city_for_point(5.7800, -73.1175) = (select id from cities where slug = 'paipa'),
+  'el centro de Paipa cae en Paipa');
+select lives_ok($$insert into rides (passenger_id, city_id, estimated_fare, origin_lat, origin_lng, origin_address,
+  origin_location, dest_lat, dest_lng, dest_address, dest_location, distance_km, duration_min, payment_method)
+  values (auth.uid(), (select id from cities limit 1), 0, 5.5353, -73.3678, 'Plaza de Bolívar, Tunja', null,
+          5.7167, -72.9333, 'Plaza de la Villa, Sogamoso', null, 75, 90, 'cash')$$,
+  'se permite un viaje de Tunja a Sogamoso');
+select throws_ok($$insert into rides (passenger_id, city_id, estimated_fare, origin_lat, origin_lng, origin_address,
+  origin_location, dest_lat, dest_lng, dest_address, dest_location, distance_km, duration_min, payment_method)
+  values (auth.uid(), (select id from cities limit 1), 0, 5.5353, -73.3678, 'Plaza de Bolívar, Tunja', null,
+          4.7110, -74.0721, 'Bogotá', null, 140, 180, 'cash')$$,
+  'P0001', null, 'no se permite un destino fuera de la zona de operación');
 
 select * from finish();
 rollback;

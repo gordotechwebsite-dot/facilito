@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
 export function UserLocationDot() {
@@ -33,7 +33,15 @@ export function MotoMarker() {
         shadowRadius: 10,
       }}
     >
-      <MaterialCommunityIcons name="motorbike" size={22} color="#000000" />
+      <FontAwesome5 name="motorcycle" size={18} color="#000000" />
+    </View>
+  );
+}
+
+export function NearbyMotoMarker() {
+  return (
+    <View className="h-7 w-7 items-center justify-center rounded-full border border-floating-line bg-floating">
+      <FontAwesome5 name="motorcycle" size={13} color="#FFFFFF" />
     </View>
   );
 }
