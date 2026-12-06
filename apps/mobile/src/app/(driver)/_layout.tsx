@@ -9,7 +9,7 @@ export default function DriverLayout() {
   if (loading) return null;
   if (!session) return <Redirect href="/(auth)/sign-in" />;
   if (!driver && screen !== 'onboarding') return <Redirect href="/(driver)/onboarding" />;
-  if (driver && driver.status !== 'approved' && screen !== 'review' && screen !== 'onboarding') {
+  if (driver && driver.status !== 'active' && screen !== 'review' && screen !== 'onboarding') {
     return <Redirect href="/(driver)/review" />;
   }
   return (

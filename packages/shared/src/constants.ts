@@ -80,11 +80,37 @@ export const RIDE_STATUS_LABELS: Record<RideStatus, string> = {
 };
 
 export const DRIVER_STATUS_LABELS: Record<DriverStatus, string> = {
-  pending: 'En revisión',
-  approved: 'Aprobado',
+  pending_verification: 'En revisión',
+  active: 'Activo',
   rejected: 'Rechazado',
   suspended: 'Suspendido',
 };
+
+/** Checklist interno del administrador. Las claves deben coincidir con `admin_review_driver`. */
+export const DRIVER_VERIFICATION_CHECKLIST = [
+  { key: 'police_rnmc', label: 'Antecedentes Policía Nacional y RNMC limpios' },
+  { key: 'judicial', label: 'Consulta Rama Judicial sin procesos activos' },
+  { key: 'simit', label: 'SIMIT sin comparendos críticos / suspensión' },
+  { key: 'runt_documents', label: 'RUNT, Licencia A1/A2, SOAT y Tecno-mecánica vigentes' },
+  {
+    key: 'identity_moto',
+    label: 'Identidad (selfie), estado de la moto y segundo casco verificados',
+  },
+] as const;
+export type DriverChecklistKey = (typeof DRIVER_VERIFICATION_CHECKLIST)[number]['key'];
+
+/** Fotos de la solicitud del conductor, en el orden en que se piden. */
+export const DRIVER_DOCUMENTS = [
+  { key: 'id_front_url', label: 'Cédula (frente)' },
+  { key: 'id_back_url', label: 'Cédula (reverso)' },
+  { key: 'selfie_url', label: 'Selfie con la cédula' },
+  { key: 'license_url', label: 'Licencia de conducción' },
+  { key: 'property_card_url', label: 'Tarjeta de propiedad' },
+  { key: 'soat_url', label: 'SOAT' },
+  { key: 'tecno_url', label: 'Revisión técnico-mecánica' },
+  { key: 'motorcycle_photo_url', label: 'Foto de la moto con placa' },
+] as const;
+export type DriverDocumentKey = (typeof DRIVER_DOCUMENTS)[number]['key'];
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cash: 'Efectivo',

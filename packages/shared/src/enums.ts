@@ -4,8 +4,11 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const APP_MODES = ['passenger', 'driver'] as const;
 export type AppMode = (typeof APP_MODES)[number];
 
-export const DRIVER_STATUSES = ['pending', 'approved', 'rejected', 'suspended'] as const;
+export const DRIVER_STATUSES = ['pending_verification', 'active', 'rejected', 'suspended'] as const;
 export type DriverStatus = (typeof DRIVER_STATUSES)[number];
+
+export const LICENSE_CATEGORIES = ['A1', 'A2'] as const;
+export type LicenseCategory = (typeof LICENSE_CATEGORIES)[number];
 
 export const RIDE_STATUSES = [
   'searching',

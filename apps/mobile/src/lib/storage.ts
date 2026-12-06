@@ -14,7 +14,7 @@ export async function uploadImage(
   const body = await (await fetch(asset.uri)).arrayBuffer();
   const { error } = await supabase.storage
     .from(bucket)
-    .upload(path, body, { contentType: asset.mimeType ?? 'image/jpeg', upsert: true });
+    .upload(path, body, { contentType: asset.mimeType ?? 'image/jpeg', upsert: false });
   if (error) throw error;
   return path;
 }

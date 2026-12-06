@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { APP_NAME, formatCOP } from '@facilito/shared';
@@ -70,6 +71,12 @@ export default function DashboardPage() {
     <main className="mx-auto w-full max-w-5xl flex-1 p-6 md:p-10">
       <h1 className="text-3xl font-bold tracking-tight">{APP_NAME} · Administración</h1>
       <p className="mt-1 text-muted-foreground">Ciudades de operación y tarifas vigentes.</p>
+      <Link
+        href="/conductores"
+        className="mt-6 inline-flex rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+      >
+        Verificación de conductores →
+      </Link>
       <Card className="mt-8">
         <CardHeader>
           <CardTitle>Ciudades</CardTitle>
