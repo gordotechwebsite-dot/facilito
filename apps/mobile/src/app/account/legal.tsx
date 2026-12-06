@@ -49,7 +49,9 @@ const SECTION_TITLES = { terms: 'Términos de Uso', privacy: 'Política de Priva
 export default function LegalScreen() {
   const { section } = useLocalSearchParams<{ section?: string }>();
   const only = section === 'terms' || section === 'privacy' ? section : null;
-  const sections = only ? LEGAL_SECTIONS.filter((s) => s.id === only) : LEGAL_SECTIONS;
+  const sections = only
+    ? LEGAL_SECTIONS.filter((s) => (only === 'privacy' ? s.id === 'privacy' : s.id !== 'privacy'))
+    : LEGAL_SECTIONS;
   return (
     <AccountScreen title={only ? SECTION_TITLES[only] : 'Términos y condiciones'}>
       <View className="gap-2 px-1">
