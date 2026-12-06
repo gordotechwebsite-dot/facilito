@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppBackground } from '@/components/ui/app-background';
 import { SessionProvider } from '@/lib/session';
 
 export default function RootLayout() {
@@ -11,13 +12,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SessionProvider>
         <StatusBar style="light" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: '#000000' },
-            animation: 'fade',
-          }}
-        />
+        <AppBackground>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: 'transparent' },
+              animation: 'fade',
+            }}
+          />
+        </AppBackground>
       </SessionProvider>
     </SafeAreaProvider>
   );

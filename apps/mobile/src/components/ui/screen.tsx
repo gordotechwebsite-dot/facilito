@@ -8,7 +8,7 @@ export function Screen({ children, header }: { children: ReactNode; header?: Rea
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-canvas"
+      className="flex-1 bg-transparent"
     >
       <View style={{ paddingTop: insets.top + 8 }} className="px-4">
         {header}

@@ -87,7 +87,7 @@ export default function AccountScreen() {
     ]);
 
   return (
-    <View className="flex-1 bg-canvas">
+    <View className="flex-1 bg-transparent">
       <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
         <FloatingButton icon="chevron-back" label="Atrás" onPress={() => router.back()} />
       </View>

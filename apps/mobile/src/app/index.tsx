@@ -7,7 +7,7 @@ export default function Index() {
   const { loading, session, profile } = useSession();
   if (loading || (session && !profile)) {
     return (
-      <View className="flex-1 items-center justify-center bg-canvas">
+      <View className="flex-1 items-center justify-center bg-transparent">
         <ActivityIndicator color="#FFFFFF" />
       </View>
     );

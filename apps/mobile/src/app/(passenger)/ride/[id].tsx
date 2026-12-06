@@ -122,7 +122,7 @@ export default function PassengerRideScreen() {
 
   if (!ride) {
     return (
-      <View className="flex-1 items-center justify-center bg-canvas">
+      <View className="flex-1 items-center justify-center bg-transparent">
         <ActivityIndicator color="#FFFFFF" />
       </View>
     );
