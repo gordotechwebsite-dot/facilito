@@ -10,7 +10,8 @@ import type { DarkMapProps } from './types';
 
 const DELTA = 0.02;
 // Expo Go no incluye el SDK de Google Maps para iOS: allí se usa Apple Maps en modo oscuro.
-const googleEnabled = hasGoogleMaps && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+const googleEnabled =
+  hasGoogleMaps && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
 export function DarkMap({
   center,
