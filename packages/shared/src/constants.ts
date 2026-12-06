@@ -57,6 +57,9 @@ export const CITIES: Record<CitySlug, CityInfo> = {
 
 export const CITY_SLUGS = Object.keys(CITIES) as CitySlug[];
 
+/** Ciudades que puede elegir un conductor al registrarse. */
+export const DRIVER_CITY_SLUGS: readonly CitySlug[] = ['duitama', 'tunja', 'sogamoso'];
+
 /** Transiciones de estado permitidas para un viaje (espejo del trigger SQL). */
 export const RIDE_STATUS_TRANSITIONS: Record<RideStatus, readonly RideStatus[]> = {
   searching: ['accepted', 'cancelled'],

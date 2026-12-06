@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 
-import { driverRegistrationSchema, STORAGE_BUCKETS } from '@facilito/shared';
+import { DRIVER_CITY_SLUGS, driverRegistrationSchema, STORAGE_BUCKETS } from '@facilito/shared';
 
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
@@ -57,10 +57,12 @@ export default function DriverOnboardingScreen() {
       .from('cities')
       .select('id, name')
       .eq('is_active', true)
+      .in('slug', DRIVER_CITY_SLUGS)
       .order('name')
       .then(({ data }) => {
         setCities(data ?? []);
         if (!cityId && data?.[0]) setCityId(data[0].id);
+        else if (cityId && !data?.some((c) => c.id === cityId)) setCityId('');
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

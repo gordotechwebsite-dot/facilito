@@ -44,7 +44,7 @@ export const profileUpdateSchema = z.object({
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
 
 export const driverRegistrationSchema = z.object({
-  city_id: z.uuid(),
+  city_id: z.uuid('Elige tu ciudad'),
   license_number: z
     .string()
     .trim()
