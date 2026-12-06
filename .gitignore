@@ -1,0 +1,36 @@
+node_modules/
+.turbo/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# env
+.env
+.env.*
+!.env.example
+
+# next
+.next/
+out/
+next-env.d.ts
+
+# expo
+.expo/
+expo-env.d.ts
+web-build/
+apps/mobile/ios/
+apps/mobile/android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# supabase
+supabase/.branches
+supabase/.temp
+
+# logs
+npm-debug.log*
+pnpm-debug.log*
