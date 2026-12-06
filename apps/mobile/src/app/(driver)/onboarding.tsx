@@ -291,11 +291,11 @@ export default function DriverOnboardingScreen() {
   const [cities, setCities] = useState<{ id: string; name: string }[]>([]);
   const [form, setForm] = useState<Form>(() => ({
     ...EMPTY_FORM,
-    full_name: profile?.full_name ?? '',
+    full_name: driver ? (profile?.full_name ?? '') : '',
     id_number: driver?.id_number ?? '',
     id_issue_date: fromIsoDate(driver?.id_issue_date),
-    contact_phone: localPhone(driver?.contact_phone ?? profile?.phone),
-    email: driver?.email ?? session?.user.email ?? '',
+    contact_phone: localPhone(driver?.contact_phone),
+    email: driver?.email ?? '',
     city_id: driver?.city_id ?? '',
     motorcycle_plate: driver?.motorcycle_plate ?? '',
     motorcycle_brand: driver?.motorcycle_brand ?? '',
@@ -463,7 +463,6 @@ export default function DriverOnboardingScreen() {
       body: (
         <TextField
           label="Nombre completo"
-          placeholder="Nombres y apellidos"
           autoCapitalize="words"
           autoComplete="name"
           textContentType="name"
@@ -478,7 +477,6 @@ export default function DriverOnboardingScreen() {
         <>
           <TextField
             label="Número de cédula"
-            placeholder="1049000000"
             keyboardType="number-pad"
             maxLength={10}
             {...field('id_number')}
@@ -502,7 +500,6 @@ export default function DriverOnboardingScreen() {
           <TextField
             label="Teléfono"
             prefix="+57"
-            placeholder="3001234567"
             keyboardType="phone-pad"
             maxLength={10}
             textContentType="telephoneNumber"
@@ -510,7 +507,6 @@ export default function DriverOnboardingScreen() {
           />
           <TextField
             label="Correo electrónico"
-            placeholder="tucorreo@ejemplo.com"
             keyboardType="email-address"
             autoCapitalize="none"
             autoComplete="email"
@@ -543,21 +539,19 @@ export default function DriverOnboardingScreen() {
         <>
           <TextField
             label="Placa"
-            placeholder="ABC12D"
             autoCapitalize="characters"
             maxLength={6}
             {...field('motorcycle_plate')}
           />
-          <TextField label="Marca" placeholder="Yamaha" {...field('motorcycle_brand')} />
-          <TextField label="Modelo" placeholder="FZ 2.0" {...field('motorcycle_model')} />
+          <TextField label="Marca" {...field('motorcycle_brand')} />
+          <TextField label="Modelo" {...field('motorcycle_model')} />
           <TextField
             label="Año"
-            placeholder="2022"
             keyboardType="number-pad"
             maxLength={4}
             {...field('motorcycle_year')}
           />
-          <TextField label="Color" placeholder="Negro" {...field('motorcycle_color')} />
+          <TextField label="Color" {...field('motorcycle_color')} />
         </>
       ),
     },
@@ -568,7 +562,6 @@ export default function DriverOnboardingScreen() {
         <>
           <TextField
             label="Número de licencia"
-            placeholder="1049000000"
             keyboardType="number-pad"
             {...field('license_number')}
           />
@@ -627,15 +620,9 @@ export default function DriverOnboardingScreen() {
           <Text className="text-[13px] font-semibold uppercase tracking-wider text-secondary">
             Referencia 1
           </Text>
-          <TextField
-            label="Nombre"
-            placeholder="Nombre completo"
-            autoCapitalize="words"
-            {...field('reference1_name')}
-          />
+          <TextField label="Nombre" autoCapitalize="words" {...field('reference1_name')} />
           <TextField
             label="Celular"
-            placeholder="3001234567"
             keyboardType="phone-pad"
             maxLength={10}
             {...field('reference1_phone')}
@@ -643,15 +630,9 @@ export default function DriverOnboardingScreen() {
           <Text className="mt-2 text-[13px] font-semibold uppercase tracking-wider text-secondary">
             Referencia 2
           </Text>
-          <TextField
-            label="Nombre"
-            placeholder="Nombre completo"
-            autoCapitalize="words"
-            {...field('reference2_name')}
-          />
+          <TextField label="Nombre" autoCapitalize="words" {...field('reference2_name')} />
           <TextField
             label="Celular"
-            placeholder="3001234567"
             keyboardType="phone-pad"
             maxLength={10}
             {...field('reference2_phone')}
@@ -666,17 +647,11 @@ export default function DriverOnboardingScreen() {
         <>
           <TextField
             label="Celular Nequi"
-            placeholder="3001234567"
             keyboardType="number-pad"
             maxLength={10}
             {...field('nequi_phone')}
           />
-          <TextField
-            label="Llave Bre-B"
-            placeholder="@tunombre o celular"
-            autoCapitalize="none"
-            {...field('bre_b_key')}
-          />
+          <TextField label="Llave Bre-B" autoCapitalize="none" {...field('bre_b_key')} />
         </>
       ),
     },
