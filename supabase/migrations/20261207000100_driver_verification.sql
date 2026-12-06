@@ -115,6 +115,7 @@ begin
         raise exception 'Debes autorizar el tratamiento de tus datos para continuar' using errcode = 'P0001';
       end if;
       new.data_consent_accepted_at := now();
+      new.verification_checklist := '{}'::jsonb;
       -- Cualquier cambio de datos o documentos vuelve a revisión.
       if old.status in ('active', 'rejected') then
         new.status := 'pending_verification';
@@ -364,3 +365,48 @@ $$;
 
 revoke all on function public.admin_review_driver(uuid, public.driver_status, text, jsonb) from public, anon;
 grant execute on function public.admin_review_driver(uuid, public.driver_status, text, jsonb) to authenticated, service_role;
+
+-- El pasajero solo ve los datos públicos del conductor mediante get_ride_driver.
+drop policy "Pasajero ve a su conductor durante el viaje" on public.driver_profiles;
+
+-- Los documentos de conductor no se sobrescriben: cada envío sube un archivo nuevo.
+drop policy "Documentos y comprobantes: el dueño reemplaza" on storage.objects;
+
+create policy "Comprobantes: el dueño reemplaza"
+on storage.objects for update
+to authenticated
+using (
+  bucket_id = 'payment-receipts'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+)
+with check (
+  bucket_id = 'payment-receipts'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+-- Cambiar el nombre legal vuelve a enviar la solicitud a revisión.
+create function private.requeue_driver_on_name_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.full_name is distinct from old.full_name and not private.is_admin() then
+    update public.driver_profiles
+       set status = 'pending_verification',
+           rejection_reason = null,
+           is_online = false,
+           verification_checklist = '{}'::jsonb
+     where user_id = new.id
+       and status in ('active', 'rejected');
+  end if;
+  return null;
+end;
+$$;
+
+revoke all on function private.requeue_driver_on_name_change() from public, anon, authenticated;
+
+create trigger profiles_requeue_driver
+after update of full_name on public.profiles
+for each row execute function private.requeue_driver_on_name_change();

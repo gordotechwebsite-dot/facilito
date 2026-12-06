@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(20);
+select plan(28);
 
 create function pg_temp.login(p_user uuid) returns void language plpgsql as $$
 begin
@@ -87,6 +87,33 @@ select throws_ok('select set_driver_online(true)', 'P0001', 'Tu cuenta de conduc
   'suspendido no se puede conectar');
 select throws_ok($$update driver_profiles set motorcycle_color = 'Azul' where user_id = auth.uid()$$, 'P0001', null,
   'suspendido no puede editar su solicitud');
+
+-- 4. Correcciones vuelven a revisión y limpian el checklist
+select pg_temp.login(:admin);
+select lives_ok(format('select admin_review_driver(%L, %L, null, %L)', :aspirante, 'active',
+  '{"police_rnmc": true, "judicial": true, "simit": true, "runt_documents": true, "identity_moto": true}'),
+  'el admin reactiva al conductor');
+select pg_temp.login(:aspirante);
+select lives_ok($$update driver_profiles set motorcycle_color = 'AZUL' where user_id = auth.uid()$$,
+  'el conductor activo corrige un dato');
+select is((select verification_checklist from driver_profiles where user_id = :aspirante), '{}'::jsonb,
+  'corregir datos limpia el checklist');
+
+select pg_temp.login(:admin);
+select lives_ok(format('select admin_review_driver(%L, %L, null, %L)', :aspirante, 'active',
+  '{"police_rnmc": true, "judicial": true, "simit": true, "runt_documents": true, "identity_moto": true}'),
+  'el admin aprueba la corrección');
+select pg_temp.login(:aspirante);
+select lives_ok($$update profiles set full_name = 'NOMBRE CORREGIDO' where id = auth.uid()$$,
+  'el conductor cambia su nombre');
+select is((select status from driver_profiles where user_id = :aspirante), 'pending_verification'::driver_status,
+  'cambiar el nombre vuelve a revisión');
+select is((select verification_checklist from driver_profiles where user_id = :aspirante), '{}'::jsonb,
+  'cambiar el nombre limpia el checklist');
+
+select is((select count(*)::int from pg_policies
+  where tablename = 'driver_profiles' and policyname = 'Pasajero ve a su conductor durante el viaje'), 0,
+  'el pasajero no lee la verificación del conductor');
 
 select * from finish();
 rollback;
