@@ -17,8 +17,8 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const { target = 'destination' } = useLocalSearchParams<{ target?: DraftTarget }>();
   const draft = useTripDraft();
-  const { location } = useCurrentLocation();
-  const near = draft.pickup?.coordinate ?? location;
+  const { location, permissionDenied } = useCurrentLocation();
+  const near = permissionDenied ? (draft.pickup?.coordinate ?? location) : location;
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<{ query: string; results: PlaceSuggestion[] }>({
     query: '',
@@ -37,7 +37,7 @@ export default function SearchScreen() {
       };
       const list = await searchPlaces(query, center).catch(() => []);
       setFound({ query, results: list });
-    }, 300);
+    }, 200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);

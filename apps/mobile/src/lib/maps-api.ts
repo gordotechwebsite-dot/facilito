@@ -101,6 +101,48 @@ const SERVICE_REGION = {
 };
 const REGION_LABEL = 'Boyacá, Colombia';
 
+const NEARBY_RADIUS_M = 7000;
+const MAX_SUGGESTIONS = 8;
+
+type PlacesRestriction =
+  { circle: { center: LatLng; radius: number } } | { rectangle: typeof SERVICE_REGION };
+
+async function googleAutocomplete(
+  input: string,
+  origin: LatLng,
+  locationRestriction: PlacesRestriction,
+): Promise<PlaceSuggestion[] | null> {
+  const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+    method: 'POST',
+    headers: googleHeaders(),
+    body: JSON.stringify({
+      input,
+      languageCode: 'es',
+      includedRegionCodes: ['co'],
+      locationRestriction,
+      origin,
+    }),
+  });
+  if (!response.ok) return null;
+  const json = (await response.json()) as {
+    suggestions?: {
+      placePrediction?: {
+        placeId: string;
+        text?: { text: string };
+        structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } };
+      };
+    }[];
+  };
+  return (json.suggestions ?? [])
+    .map((s) => s.placePrediction)
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map((p) => ({
+      id: p.placeId,
+      title: p.structuredFormat?.mainText?.text ?? p.text?.text ?? '',
+      subtitle: p.structuredFormat?.secondaryText?.text ?? '',
+    }));
+}
+
 /** Sugerencias de lugares en la zona de operación (Google Places API New o geocodificador local). */
 export async function searchPlaces(query: string, near: LatLng): Promise<PlaceSuggestion[]> {
   const text = query.trim();
@@ -108,35 +150,17 @@ export async function searchPlaces(query: string, near: LatLng): Promise<PlaceSu
 
   if (GOOGLE_KEY) {
     try {
-      const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
-        method: 'POST',
-        headers: googleHeaders(),
-        body: JSON.stringify({
-          input: text,
-          languageCode: 'es',
-          includedRegionCodes: ['co'],
-          locationRestriction: { rectangle: SERVICE_REGION },
-          origin: near,
-        }),
-      });
-      if (response.ok) {
-        const json = (await response.json()) as {
-          suggestions?: {
-            placePrediction?: {
-              placeId: string;
-              text?: { text: string };
-              structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } };
-            };
-          }[];
-        };
-        return (json.suggestions ?? [])
-          .map((s) => s.placePrediction)
-          .filter((p): p is NonNullable<typeof p> => Boolean(p))
-          .map((p) => ({
-            id: p.placeId,
-            title: p.structuredFormat?.mainText?.text ?? p.text?.text ?? '',
-            subtitle: p.structuredFormat?.secondaryText?.text ?? '',
-          }));
+      // Primero la ciudad donde está el cliente; luego el resto de la zona de operación.
+      const [nearby, region] = await Promise.all([
+        googleAutocomplete(text, near, { circle: { center: near, radius: NEARBY_RADIUS_M } }),
+        googleAutocomplete(text, near, { rectangle: SERVICE_REGION }),
+      ]);
+      if (nearby || region) {
+        const merged = new Map<string, PlaceSuggestion>();
+        for (const place of [...(nearby ?? []), ...(region ?? [])]) {
+          if (!merged.has(place.id)) merged.set(place.id, place);
+        }
+        return [...merged.values()].slice(0, MAX_SUGGESTIONS);
       }
     } catch {
       // Se usa el geocodificador local.
