@@ -1,3 +1,4 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useEffect, useRef } from 'react';
 import MapView, { Marker, Polyline, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
 
@@ -8,6 +9,8 @@ import { MapPill, MotoMarker, RoutePin, UserLocationDot } from './markers';
 import type { DarkMapProps } from './types';
 
 const DELTA = 0.02;
+// Expo Go no incluye el SDK de Google Maps para iOS: allí se usa Apple Maps en modo oscuro.
+const googleEnabled = hasGoogleMaps && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
 export function DarkMap({
   center,
@@ -43,7 +46,7 @@ export function DarkMap({
     <MapView
       ref={ref}
       style={{ flex: 1 }}
-      provider={hasGoogleMaps ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
+      provider={googleEnabled ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
       customMapStyle={DARK_MAP_STYLE}
       userInterfaceStyle="dark"
       showsPointsOfInterests={false}
