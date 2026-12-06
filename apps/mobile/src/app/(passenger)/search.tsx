@@ -4,11 +4,10 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CITIES, CITY_SLUGS } from '@facilito/shared';
+import { CITIES } from '@facilito/shared';
 
 import { Divider } from '@/components/ui/card';
 import { FloatingButton } from '@/components/ui/buttons';
-import { haversineKm } from '@/lib/geo';
 import { resolvePlace, searchPlaces, type PlaceSuggestion } from '@/lib/maps-api';
 import { tripDraft, useTripDraft, type DraftTarget } from '@/lib/trip-draft';
 import { useCurrentLocation } from '@/lib/use-current-location';
@@ -19,12 +18,6 @@ export default function SearchScreen() {
   const draft = useTripDraft();
   const { location } = useCurrentLocation();
   const near = draft.pickup?.coordinate ?? location;
-  const city =
-    CITY_SLUGS.map((s) => CITIES[s]).sort(
-      (a, b) =>
-        (near ? haversineKm(near, { latitude: a.center.lat, longitude: a.center.lng }) : 0) -
-        (near ? haversineKm(near, { latitude: b.center.lat, longitude: b.center.lng }) : 0),
-    )[0] ?? CITIES.tunja;
   const [query, setQuery] = useState('');
   const [found, setFound] = useState<{ query: string; results: PlaceSuggestion[] }>({
     query: '',
@@ -37,8 +30,11 @@ export default function SearchScreen() {
   useEffect(() => {
     if (!searchable) return;
     const id = setTimeout(async () => {
-      const center = near ?? { latitude: city.center.lat, longitude: city.center.lng };
-      const list = await searchPlaces(query, center, city.name).catch(() => []);
+      const center = near ?? {
+        latitude: CITIES.tunja.center.lat,
+        longitude: CITIES.tunja.center.lng,
+      };
+      const list = await searchPlaces(query, center).catch(() => []);
       setFound({ query, results: list });
     }, 300);
     return () => clearTimeout(id);
@@ -66,7 +62,7 @@ export default function SearchScreen() {
           autoFocus
           value={query}
           onChangeText={setQuery}
-          placeholder={`Buscar en ${city.name}`}
+          placeholder="Tunja, Paipa, Duitama, Santa Rosa, Sogamoso…"
           placeholderTextColor="#525252"
           keyboardAppearance="dark"
           selectionColor="#D4B886"

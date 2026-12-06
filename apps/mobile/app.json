@@ -62,6 +62,12 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#000000"
+    "backgroundColor": "#000000",
+    "owner": "exotic01s-team",
+    "extra": {
+      "eas": {
+        "projectId": "619446c3-7c01-483c-97ca-58973e1e1c26"
+      }
+    }
   }
 }

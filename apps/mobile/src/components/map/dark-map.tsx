@@ -5,7 +5,7 @@ import MapView, { Marker, Polyline, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 're
 import { DARK_MAP_STYLE } from '@/lib/map-style';
 import { hasGoogleMaps } from '@/lib/maps-api';
 
-import { MapPill, MotoMarker, RoutePin, UserLocationDot } from './markers';
+import { MapPill, MotoMarker, NearbyMotoMarker, RoutePin, UserLocationDot } from './markers';
 import type { DarkMapProps } from './types';
 
 const DELTA = 0.02;
@@ -20,6 +20,7 @@ export function DarkMap({
   pickup,
   destination,
   moto,
+  nearbyMotos = [],
   pills = [],
   bottomInset = 40,
 }: DarkMapProps) {
@@ -66,6 +67,16 @@ export function DarkMap({
           lineJoin="round"
         />
       ) : null}
+      {nearbyMotos.map((coordinate, i) => (
+        <Marker
+          key={`nearby-${i}`}
+          coordinate={coordinate}
+          anchor={{ x: 0.5, y: 0.5 }}
+          tracksViewChanges={false}
+        >
+          <NearbyMotoMarker />
+        </Marker>
+      ))}
       {userLocation ? (
         <Marker coordinate={userLocation} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
           <UserLocationDot />

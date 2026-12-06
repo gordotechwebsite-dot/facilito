@@ -1,7 +1,15 @@
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Alert,
+  LayoutAnimation,
+  Pressable,
+  ScrollView,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -17,10 +25,12 @@ import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatKm } from '@/lib/format';
 import { getRoute, reverseGeocode, type RouteResult } from '@/lib/maps-api';
+import { getPreferences } from '@/lib/preferences';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { tripDraft, useTripDraft } from '@/lib/trip-draft';
 import { useCurrentLocation } from '@/lib/use-current-location';
+import { useDemoMotos } from '@/lib/use-demo-motos';
 import { useInterval } from '@/lib/use-interval';
 
 const tabular = { fontVariant: ['tabular-nums' as const] };
@@ -32,13 +42,14 @@ export default function PassengerHome() {
   const { location } = useCurrentLocation();
   const { pickup, destination } = useTripDraft();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const [quoteResult, setQuoteResult] = useState<{
     key: string;
     route: RouteResult;
     fare: number | null;
     error: string | null;
   } | null>(null);
-  const [etaMin, setEtaMin] = useState<number | null | undefined>(undefined);
+  const [realEtaMin, setEtaMin] = useState<number | null | undefined>(undefined);
   const [payment, setPayment] = useState<PaymentMethod>('cash');
   const [requesting, setRequesting] = useState(false);
 
@@ -56,6 +67,10 @@ export default function PassengerHome() {
       });
   }, [session]);
 
+  useEffect(() => {
+    getPreferences().then((p) => setPayment(p.payment));
+  }, []);
+
   // La recogida por defecto es la ubicación actual.
   useEffect(() => {
     if (!location || tripDraft.get().pickup) return;
@@ -65,6 +80,8 @@ export default function PassengerHome() {
   }, [location]);
 
   const pickupPoint = pickup?.coordinate ?? location;
+  const demo = useDemoMotos(pickupPoint);
+  const etaMin = realEtaMin ?? demo.etaMin ?? realEtaMin;
 
   useInterval(
     () => {
@@ -145,12 +162,22 @@ export default function PassengerHome() {
     }
   };
 
+  const togglePayment = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setPaymentOpen((open) => !open);
+  };
+  const choosePayment = (method: PaymentMethod) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setPayment(method);
+    setPaymentOpen(false);
+  };
+
   const mapHeight = Math.round(height * 0.5);
   const headline =
     etaMin === undefined
       ? 'Buscando motos cerca…'
       : etaMin === null
-        ? 'No hay motos disponibles ahora'
+        ? 'Pide tu moto y te conectamos con un conductor'
         : `Una moto puede llegar en ${etaMin} min`;
 
   return (
@@ -162,6 +189,7 @@ export default function PassengerHome() {
           route={route ? { coordinates: route.coordinates, variant: 'preview' } : null}
           pickup={destination ? pickup?.coordinate : null}
           destination={destination?.coordinate}
+          nearbyMotos={destination ? [] : demo.motos}
           bottomInset={40}
           pills={[
             ...(pickup
@@ -256,7 +284,7 @@ export default function PassengerHome() {
               <View className="flex-1 gap-1 p-4">
                 <Text className="text-[13px] text-secondary">Categoría</Text>
                 <View className="flex-row items-center gap-2">
-                  <Ionicons name="bicycle" size={18} color="#FFFFFF" />
+                  <FontAwesome5 name="motorcycle" size={16} color="#FFFFFF" />
                   <Text className="text-[16px] font-semibold text-white">Facilito Moto</Text>
                 </View>
                 <Text className="text-[22px] font-semibold text-white" style={tabular}>
@@ -271,22 +299,36 @@ export default function PassengerHome() {
               <View className="w-px bg-divider" />
               <View className="flex-1 gap-2 p-4">
                 <Text className="text-[13px] text-secondary">Pago</Text>
-                {PAYMENT_METHODS.map((m) => (
-                  <Pressable
-                    key={m}
-                    onPress={() => setPayment(m)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: payment === m }}
-                    className={`flex-row items-center justify-between rounded-xl border px-3 py-2 ${payment === m ? 'border-white' : 'border-line'}`}
-                  >
-                    <Text
-                      className={`text-[14px] font-semibold ${payment === m ? 'text-white' : 'text-secondary'}`}
-                    >
-                      {PAYMENT_METHOD_LABELS[m]}
-                    </Text>
-                    {payment === m ? <Ionicons name="checkmark" size={16} color="#FFFFFF" /> : null}
-                  </Pressable>
-                ))}
+                <Pressable
+                  onPress={togglePayment}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: paymentOpen }}
+                  className="flex-row items-center justify-between rounded-xl border border-white px-3 py-2 active:opacity-60"
+                >
+                  <Text className="text-[14px] font-semibold text-white">
+                    {PAYMENT_METHOD_LABELS[payment]}
+                  </Text>
+                  <Ionicons
+                    name={paymentOpen ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color="#FFFFFF"
+                  />
+                </Pressable>
+                {paymentOpen
+                  ? PAYMENT_METHODS.filter((m) => m !== payment).map((m) => (
+                      <Pressable
+                        key={m}
+                        onPress={() => choosePayment(m)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: false }}
+                        className="rounded-xl border border-line px-3 py-2 active:opacity-60"
+                      >
+                        <Text className="text-[14px] font-semibold text-secondary">
+                          {PAYMENT_METHOD_LABELS[m]}
+                        </Text>
+                      </Pressable>
+                    ))
+                  : null}
               </View>
             </View>
             <Divider />

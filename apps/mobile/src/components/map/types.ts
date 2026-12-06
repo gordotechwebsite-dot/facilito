@@ -13,6 +13,8 @@ export interface DarkMapProps {
   pickup?: LatLng | null;
   destination?: LatLng | null;
   moto?: LatLng | null;
+  /** Motos disponibles alrededor (solo decorativas en modo demostración). */
+  nearbyMotos?: LatLng[];
   pills?: MapPillLabel[];
   /** Espacio inferior que tapan las tarjetas, para encuadrar la ruta. */
   bottomInset?: number;

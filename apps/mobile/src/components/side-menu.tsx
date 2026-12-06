@@ -61,7 +61,12 @@ export function SideMenu({ visible, onClose }: { visible: boolean; onClose: () =
           className="w-[82%] max-w-[360px] border-l border-line bg-canvas px-5"
           style={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }}
         >
-          <View className="flex-row items-center gap-3">
+          <Pressable
+            onPress={() => go('/account')}
+            accessibilityRole="button"
+            accessibilityLabel="Ver mi perfil"
+            className="flex-row items-center gap-3 active:opacity-60"
+          >
             <View className="h-12 w-12 items-center justify-center rounded-full border border-line bg-surface">
               <Text className="text-lg font-semibold text-white">
                 {(profile?.full_name || 'F').charAt(0).toUpperCase()}
@@ -78,7 +83,8 @@ export function SideMenu({ visible, onClose }: { visible: boolean; onClose: () =
                 ★ {Number(profile?.rating_avg ?? 5).toFixed(2)} · {profile?.phone ?? ''}
               </Text>
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+          </Pressable>
 
           <View className="mt-6">
             <Segmented
@@ -118,6 +124,7 @@ export function SideMenu({ visible, onClose }: { visible: boolean; onClose: () =
                 go('/(driver)/onboarding'),
               )
             : null}
+          {item('person-circle-outline', 'Mi perfil', () => go('/account'))}
           {item('log-out-outline', 'Cerrar sesión', () => {
             onClose();
             void signOut();
