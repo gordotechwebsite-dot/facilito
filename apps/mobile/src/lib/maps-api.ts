@@ -1,0 +1,235 @@
+import * as Location from 'expo-location';
+import { Platform } from 'react-native';
+
+import { decodePolyline, haversineKm, minutesForKm, type LatLng } from './geo';
+
+const GOOGLE_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+const IOS_BUNDLE_ID = 'co.facilito.app';
+
+export const hasGoogleMaps = Boolean(GOOGLE_KEY);
+
+export interface RouteResult {
+  coordinates: LatLng[];
+  distanceKm: number;
+  durationMin: number;
+}
+
+export interface PlaceSuggestion {
+  id: string;
+  title: string;
+  subtitle: string;
+  /** Ya resuelto cuando viene del geocodificador local. */
+  coordinate?: LatLng;
+}
+
+export interface ResolvedPlace {
+  title: string;
+  address: string;
+  coordinate: LatLng;
+}
+
+function googleHeaders(fieldMask?: string): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    'X-Goog-Api-Key': GOOGLE_KEY ?? '',
+    ...(Platform.OS === 'ios' ? { 'X-Ios-Bundle-Identifier': IOS_BUNDLE_ID } : {}),
+    ...(fieldMask ? { 'X-Goog-FieldMask': fieldMask } : {}),
+  };
+}
+
+function straightRoute(origin: LatLng, destination: LatLng): RouteResult {
+  // Sin Google: aproximación de ruta urbana (línea recta × 1.35).
+  const distanceKm = Math.max(0.2, haversineKm(origin, destination) * 1.35);
+  return { coordinates: [origin, destination], distanceKm, durationMin: minutesForKm(distanceKm) };
+}
+
+async function computeGoogleRoute(
+  origin: LatLng,
+  destination: LatLng,
+  travelMode: 'TWO_WHEELER' | 'DRIVE',
+): Promise<RouteResult | null> {
+  const toWaypoint = (p: LatLng) => ({
+    location: { latLng: { latitude: p.latitude, longitude: p.longitude } },
+  });
+  const response = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    method: 'POST',
+    headers: googleHeaders('routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline'),
+    body: JSON.stringify({
+      origin: toWaypoint(origin),
+      destination: toWaypoint(destination),
+      travelMode,
+      languageCode: 'es-419',
+      regionCode: 'CO',
+    }),
+  });
+  if (!response.ok) return null;
+  const json = (await response.json()) as {
+    routes?: {
+      distanceMeters?: number;
+      duration?: string;
+      polyline?: { encodedPolyline?: string };
+    }[];
+  };
+  const route = json.routes?.[0];
+  if (!route?.polyline?.encodedPolyline || !route.distanceMeters) return null;
+  return {
+    coordinates: decodePolyline(route.polyline.encodedPolyline),
+    distanceKm: route.distanceMeters / 1000,
+    durationMin: Math.max(1, Math.ceil(parseInt(route.duration ?? '0', 10) / 60)),
+  };
+}
+
+/** Ruta real por calles (Google Routes API); si no hay clave o falla, aproximación local. */
+export async function getRoute(origin: LatLng, destination: LatLng): Promise<RouteResult> {
+  if (GOOGLE_KEY) {
+    try {
+      const route =
+        (await computeGoogleRoute(origin, destination, 'TWO_WHEELER')) ??
+        (await computeGoogleRoute(origin, destination, 'DRIVE'));
+      if (route) return route;
+    } catch {
+      // Se usa la aproximación local.
+    }
+  }
+  return straightRoute(origin, destination);
+}
+
+/** Sugerencias de lugares cerca de la ciudad (Google Places API New o geocodificador local). */
+export async function searchPlaces(
+  query: string,
+  near: LatLng,
+  cityName: string,
+): Promise<PlaceSuggestion[]> {
+  const text = query.trim();
+  if (text.length < 3) return [];
+
+  if (GOOGLE_KEY) {
+    try {
+      const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+        method: 'POST',
+        headers: googleHeaders(),
+        body: JSON.stringify({
+          input: text,
+          languageCode: 'es',
+          includedRegionCodes: ['co'],
+          locationBias: { circle: { center: near, radius: 15000 } },
+        }),
+      });
+      if (response.ok) {
+        const json = (await response.json()) as {
+          suggestions?: {
+            placePrediction?: {
+              placeId: string;
+              text?: { text: string };
+              structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } };
+            };
+          }[];
+        };
+        return (json.suggestions ?? [])
+          .map((s) => s.placePrediction)
+          .filter((p): p is NonNullable<typeof p> => Boolean(p))
+          .map((p) => ({
+            id: p.placeId,
+            title: p.structuredFormat?.mainText?.text ?? p.text?.text ?? '',
+            subtitle: p.structuredFormat?.secondaryText?.text ?? '',
+          }));
+      }
+    } catch {
+      // Se usa el geocodificador local.
+    }
+  }
+
+  if (Platform.OS === 'web') {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=co&q=${encodeURIComponent(`${text}, ${cityName}, Boyacá`)}`;
+    const response = await fetch(url);
+    if (!response.ok) return [];
+    const json = (await response.json()) as {
+      place_id: number;
+      name?: string;
+      display_name: string;
+      lat: string;
+      lon: string;
+    }[];
+    return json.map((r) => ({
+      id: String(r.place_id),
+      title: r.name || r.display_name.split(',')[0] || text,
+      subtitle: r.display_name,
+      coordinate: { latitude: Number(r.lat), longitude: Number(r.lon) },
+    }));
+  }
+
+  const results = await Location.geocodeAsync(`${text}, ${cityName}, Boyacá, Colombia`);
+  return results.slice(0, 5).map((r, i) => ({
+    id: `geo-${i}-${r.latitude}`,
+    title: text,
+    subtitle: `${cityName}, Boyacá`,
+    coordinate: { latitude: r.latitude, longitude: r.longitude },
+  }));
+}
+
+export async function resolvePlace(suggestion: PlaceSuggestion): Promise<ResolvedPlace | null> {
+  if (suggestion.coordinate) {
+    return {
+      title: suggestion.title,
+      address: suggestion.subtitle,
+      coordinate: suggestion.coordinate,
+    };
+  }
+  if (!GOOGLE_KEY) return null;
+  const response = await fetch(
+    `https://places.googleapis.com/v1/places/${suggestion.id}?languageCode=es`,
+    {
+      headers: googleHeaders('location,formattedAddress,displayName'),
+    },
+  );
+  if (!response.ok) return null;
+  const json = (await response.json()) as {
+    location?: { latitude: number; longitude: number };
+    formattedAddress?: string;
+    displayName?: { text: string };
+  };
+  if (!json.location) return null;
+  return {
+    title: json.displayName?.text ?? suggestion.title,
+    address: json.formattedAddress ?? suggestion.subtitle,
+    coordinate: json.location,
+  };
+}
+
+/** Dirección legible para un punto (Google Geocoding o geocodificador local). */
+export async function reverseGeocode(point: LatLng): Promise<string> {
+  const fallback = `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}`;
+  try {
+    if (GOOGLE_KEY) {
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${point.latitude},${point.longitude}&language=es&result_type=street_address|route|premise&key=${GOOGLE_KEY}`,
+        { headers: Platform.OS === 'ios' ? { 'X-Ios-Bundle-Identifier': IOS_BUNDLE_ID } : {} },
+      );
+      const json = (await response.json()) as { results?: { formatted_address: string }[] };
+      const address = json.results?.[0]?.formatted_address;
+      if (address) return address.split(',').slice(0, 2).join(',').trim();
+    }
+    if (Platform.OS === 'web') {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${point.latitude}&lon=${point.longitude}`,
+      );
+      const json = (await response.json()) as {
+        address?: { road?: string; house_number?: string; suburb?: string };
+      };
+      const road = json.address?.road;
+      if (road) return [road, json.address?.house_number].filter(Boolean).join(' ');
+      return fallback;
+    }
+    const [place] = await Location.reverseGeocodeAsync(point);
+    if (place) {
+      return (
+        [place.street ?? place.name, place.streetNumber].filter(Boolean).join(' ') ||
+        place.district ||
+        fallback
+      );
+    }
+  } catch {
+    // Se devuelve la coordenada.
+  }
+  return fallback;
+}

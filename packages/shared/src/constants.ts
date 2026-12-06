@@ -111,3 +111,19 @@ export const MIN_TOPUP_AMOUNT = 10_000;
 export const MAX_TOPUP_AMOUNT = 2_000_000;
 export const MAX_RIDE_DISTANCE_KM = 60;
 export const FARE_ROUNDING_STEP = 100;
+
+/** Velocidad urbana promedio en moto para estimar tiempos de llegada. */
+export const MOTO_AVG_SPEED_KMH = 25;
+/** Segundos que tiene un conductor para aceptar una solicitud entrante. */
+export const INCOMING_RIDE_TIMEOUT_S = 20;
+
+/**
+ * Cuentas de la empresa para que los conductores recarguen créditos.
+ * PENDIENTE: reemplazar por los datos reales de Facilito antes de publicar.
+ */
+export const COMPANY_PAYMENT_ACCOUNTS = {
+  nequi: { label: 'Nequi', holder: 'Facilito S.A.S.', account: '3000000000' },
+  bre_b: { label: 'Bre-B', holder: 'Facilito S.A.S.', account: '@facilito' },
+} as const;
+
+export const SUPPORT_EMERGENCY_NUMBER = '123';

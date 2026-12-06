@@ -31,6 +31,14 @@ select gen_random_uuid(), u.id, u.id::text,
 from auth.users u
 where u.email like '%@facilito.test';
 
+-- Celular confirmado para entrar con código SMS de prueba (123456, ver supabase/config.jsonc).
+update auth.users set phone = '57' || case id
+    when '00000000-0000-0000-0000-0000000000a1' then '3000000001'
+    when '00000000-0000-0000-0000-0000000000b1' then '3000000002'
+    else '3000000003' end,
+  phone_confirmed_at = now()
+where email like '%@facilito.test' and email <> 'otro@facilito.test';
+
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000a1';
 
 insert into public.driver_profiles (
@@ -46,7 +54,8 @@ from public.cities c where c.slug = 'tunja';
 
 update public.driver_profiles
 set status = 'approved', reviewed_by = '00000000-0000-0000-0000-0000000000a1', reviewed_at = now(),
-    current_location = private.make_point(5.5340, -73.3620)
+    current_location = private.make_point(5.5340, -73.3620),
+    nequi_phone = '3000000003', bre_b_key = '@carlosfacilito'
 where user_id = '00000000-0000-0000-0000-0000000000c1';
 
 update public.profiles set role = 'driver' where id = '00000000-0000-0000-0000-0000000000c1';

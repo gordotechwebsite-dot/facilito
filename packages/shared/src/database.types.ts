@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"driver_profiles": {
                   Row: {
-                    "city_id": string | null,"created_at": string,"credit_balance": number,"current_location": unknown,"is_online": boolean,"license_number": string | null,"license_url": string | null,"location_updated_at": string | null,"motorcycle_brand": string | null,"motorcycle_color": string | null,"motorcycle_model": string | null,"motorcycle_plate": string | null,"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"selfie_url": string | null,"soat_url": string | null,"status": Database["public"]['Enums']["driver_status"],"tecno_url": string | null,"updated_at": string,"user_id": string
+                    "bre_b_key": string | null,"city_id": string | null,"created_at": string,"credit_balance": number,"current_location": unknown,"is_online": boolean,"license_number": string | null,"license_url": string | null,"location_updated_at": string | null,"motorcycle_brand": string | null,"motorcycle_color": string | null,"motorcycle_model": string | null,"motorcycle_plate": string | null,"nequi_phone": string | null,"rejection_reason": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"selfie_url": string | null,"soat_url": string | null,"status": Database["public"]['Enums']["driver_status"],"tecno_url": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city_id"?: string | null,"created_at"?: string,"credit_balance"?: number,"current_location"?: unknown,"is_online"?: boolean,"license_number"?: string | null,"license_url"?: string | null,"location_updated_at"?: string | null,"motorcycle_brand"?: string | null,"motorcycle_color"?: string | null,"motorcycle_model"?: string | null,"motorcycle_plate"?: string | null,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"selfie_url"?: string | null,"soat_url"?: string | null,"status"?: Database["public"]['Enums']["driver_status"],"tecno_url"?: string | null,"updated_at"?: string,"user_id": string
+                    "bre_b_key"?: string | null,"city_id"?: string | null,"created_at"?: string,"credit_balance"?: number,"current_location"?: unknown,"is_online"?: boolean,"license_number"?: string | null,"license_url"?: string | null,"location_updated_at"?: string | null,"motorcycle_brand"?: string | null,"motorcycle_color"?: string | null,"motorcycle_model"?: string | null,"motorcycle_plate"?: string | null,"nequi_phone"?: string | null,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"selfie_url"?: string | null,"soat_url"?: string | null,"status"?: Database["public"]['Enums']["driver_status"],"tecno_url"?: string | null,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "city_id"?: string | null,"created_at"?: string,"credit_balance"?: number,"current_location"?: unknown,"is_online"?: boolean,"license_number"?: string | null,"license_url"?: string | null,"location_updated_at"?: string | null,"motorcycle_brand"?: string | null,"motorcycle_color"?: string | null,"motorcycle_model"?: string | null,"motorcycle_plate"?: string | null,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"selfie_url"?: string | null,"soat_url"?: string | null,"status"?: Database["public"]['Enums']["driver_status"],"tecno_url"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "bre_b_key"?: string | null,"city_id"?: string | null,"created_at"?: string,"credit_balance"?: number,"current_location"?: unknown,"is_online"?: boolean,"license_number"?: string | null,"license_url"?: string | null,"location_updated_at"?: string | null,"motorcycle_brand"?: string | null,"motorcycle_color"?: string | null,"motorcycle_model"?: string | null,"motorcycle_plate"?: string | null,"nequi_phone"?: string | null,"rejection_reason"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"selfie_url"?: string | null,"soat_url"?: string | null,"status"?: Database["public"]['Enums']["driver_status"],"tecno_url"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -85,14 +85,14 @@ isOneToOne: true
                   ]
                 },"rides": {
                   Row: {
-                    "accepted_at": string | null,"arriving_at": string | null,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"city_id": string,"commission_amount": number | null,"completed_at": string | null,"created_at": string,"dest_address": string,"dest_lat": number,"dest_lng": number,"dest_location": unknown,"distance_km": number,"driver_id": string | null,"duration_min": number,"estimated_fare": number,"final_fare": number | null,"id": string,"origin_address": string,"origin_lat": number,"origin_lng": number,"origin_location": unknown,"passenger_id": string,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"started_at": string | null,"status": Database["public"]['Enums']["ride_status"],"updated_at": string
+                    "accepted_at": string | null,"arriving_at": string | null,"cancellation_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"city_id": string,"commission_amount": number | null,"completed_at": string | null,"created_at": string,"dest_address": string,"dest_lat": number,"dest_lng": number,"dest_location": unknown,"distance_km": number,"driver_id": string | null,"duration_min": number,"estimated_fare": number,"final_fare": number | null,"id": string,"origin_address": string,"origin_lat": number,"origin_lng": number,"origin_location": unknown,"passenger_comment": string | null,"passenger_id": string,"passenger_rating": number | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"rated_at": string | null,"started_at": string | null,"status": Database["public"]['Enums']["ride_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"arriving_at"?: string | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"city_id": string,"commission_amount"?: number | null,"completed_at"?: string | null,"created_at"?: string,"dest_address": string,"dest_lat": number,"dest_lng": number,"dest_location": unknown,"distance_km": number,"driver_id"?: string | null,"duration_min"?: number,"estimated_fare": number,"final_fare"?: number | null,"id"?: string,"origin_address": string,"origin_lat": number,"origin_lng": number,"origin_location": unknown,"passenger_id": string,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
+                    "accepted_at"?: string | null,"arriving_at"?: string | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"city_id": string,"commission_amount"?: number | null,"completed_at"?: string | null,"created_at"?: string,"dest_address": string,"dest_lat": number,"dest_lng": number,"dest_location": unknown,"distance_km": number,"driver_id"?: string | null,"duration_min"?: number,"estimated_fare": number,"final_fare"?: number | null,"id"?: string,"origin_address": string,"origin_lat": number,"origin_lng": number,"origin_location": unknown,"passenger_comment"?: string | null,"passenger_id": string,"passenger_rating"?: number | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"rated_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
                   }
                   Update: {
-                    "accepted_at"?: string | null,"arriving_at"?: string | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"city_id"?: string,"commission_amount"?: number | null,"completed_at"?: string | null,"created_at"?: string,"dest_address"?: string,"dest_lat"?: number,"dest_lng"?: number,"dest_location"?: unknown,"distance_km"?: number,"driver_id"?: string | null,"duration_min"?: number,"estimated_fare"?: number,"final_fare"?: number | null,"id"?: string,"origin_address"?: string,"origin_lat"?: number,"origin_lng"?: number,"origin_location"?: unknown,"passenger_id"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
+                    "accepted_at"?: string | null,"arriving_at"?: string | null,"cancellation_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"city_id"?: string,"commission_amount"?: number | null,"completed_at"?: string | null,"created_at"?: string,"dest_address"?: string,"dest_lat"?: number,"dest_lng"?: number,"dest_location"?: unknown,"distance_km"?: number,"driver_id"?: string | null,"duration_min"?: number,"estimated_fare"?: number,"final_fare"?: number | null,"id"?: string,"origin_address"?: string,"origin_lat"?: number,"origin_lng"?: number,"origin_location"?: unknown,"passenger_comment"?: string | null,"passenger_id"?: string,"passenger_rating"?: number | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"rated_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -184,9 +184,12 @@ isOneToOne: false
 "origin_lat": number,
 "origin_lng": number,
 "origin_location": unknown,
+"passenger_comment": string | null,
 "passenger_id": string,
+"passenger_rating": number | null,
 "payment_method": Database["public"]['Enums']["payment_method"],
 "payment_status": Database["public"]['Enums']["payment_status"],
+"rated_at": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -204,7 +207,8 @@ isOneToOne: false
                            },
 "admin_review_driver":
 { Args: { "p_driver_id": string,"p_reason"?: string,"p_status": Database["public"]['Enums']["driver_status"] }; Returns: {
-              "city_id": string | null,
+              "bre_b_key": string | null,
+"city_id": string | null,
 "created_at": string,
 "credit_balance": number,
 "current_location": unknown,
@@ -216,6 +220,7 @@ isOneToOne: false
 "motorcycle_color": string | null,
 "motorcycle_model": string | null,
 "motorcycle_plate": string | null,
+"nequi_phone": string | null,
 "rejection_reason": string | null,
 "reviewed_at": string | null,
 "reviewed_by": string | null,
@@ -279,9 +284,12 @@ isOneToOne: false
 "origin_lat": number,
 "origin_lng": number,
 "origin_location": unknown,
+"passenger_comment": string | null,
 "passenger_id": string,
+"passenger_rating": number | null,
 "payment_method": Database["public"]['Enums']["payment_method"],
 "payment_status": Database["public"]['Enums']["payment_status"],
+"rated_at": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -317,9 +325,12 @@ isOneToOne: false
 "origin_lat": number,
 "origin_lng": number,
 "origin_location": unknown,
+"passenger_comment": string | null,
 "passenger_id": string,
+"passenger_rating": number | null,
 "payment_method": Database["public"]['Enums']["payment_method"],
 "payment_status": Database["public"]['Enums']["payment_status"],
+"rated_at": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -335,9 +346,64 @@ isOneToOne: false
               "city_id": string,"city_name": string,"estimated_fare": number
             }[]
                            },
+"get_ride_driver":
+{ Args: { "p_ride_id": string }; Returns: {
+              "avatar_url": string,"bre_b_key": string,"driver_id": string,"full_name": string,"lat": number,"lng": number,"location_updated_at": string,"motorcycle_brand": string,"motorcycle_color": string,"motorcycle_model": string,"motorcycle_plate": string,"nequi_phone": string,"phone": string,"rating_avg": number,"rating_count": number
+            }[]
+                           },
+"get_ride_passenger":
+{ Args: { "p_ride_id": string }; Returns: {
+              "avatar_url": string,"full_name": string,"passenger_id": string,"phone": string,"rating_avg": number
+            }[]
+                           },
+"nearest_driver_eta":
+{ Args: { "p_lat": number,"p_lng": number }; Returns: number
+                           },
+"rate_ride":
+{ Args: { "p_comment"?: string,"p_rating": number,"p_ride_id": string }; Returns: {
+              "accepted_at": string | null,
+"arriving_at": string | null,
+"cancellation_reason": string | null,
+"cancelled_at": string | null,
+"cancelled_by": string | null,
+"city_id": string,
+"commission_amount": number | null,
+"completed_at": string | null,
+"created_at": string,
+"dest_address": string,
+"dest_lat": number,
+"dest_lng": number,
+"dest_location": unknown,
+"distance_km": number,
+"driver_id": string | null,
+"duration_min": number,
+"estimated_fare": number,
+"final_fare": number | null,
+"id": string,
+"origin_address": string,
+"origin_lat": number,
+"origin_lng": number,
+"origin_location": unknown,
+"passenger_comment": string | null,
+"passenger_id": string,
+"passenger_rating": number | null,
+"payment_method": Database["public"]['Enums']["payment_method"],
+"payment_status": Database["public"]['Enums']["payment_status"],
+"rated_at": string | null,
+"started_at": string | null,
+"status": Database["public"]['Enums']["ride_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "rides"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_driver_online":
 { Args: { "p_online": boolean }; Returns: {
-              "city_id": string | null,
+              "bre_b_key": string | null,
+"city_id": string | null,
 "created_at": string,
 "credit_balance": number,
 "current_location": unknown,
@@ -349,6 +415,7 @@ isOneToOne: false
 "motorcycle_color": string | null,
 "motorcycle_model": string | null,
 "motorcycle_plate": string | null,
+"nequi_phone": string | null,
 "rejection_reason": string | null,
 "reviewed_at": string | null,
 "reviewed_by": string | null,
@@ -368,6 +435,47 @@ isOneToOne: false
 "update_driver_location":
 { Args: { "p_lat": number,"p_lng": number }; Returns: undefined
                            },
+"update_ride_destination":
+{ Args: { "p_dest_address": string,"p_dest_lat": number,"p_dest_lng": number,"p_distance_km": number,"p_duration_min"?: number,"p_ride_id": string }; Returns: {
+              "accepted_at": string | null,
+"arriving_at": string | null,
+"cancellation_reason": string | null,
+"cancelled_at": string | null,
+"cancelled_by": string | null,
+"city_id": string,
+"commission_amount": number | null,
+"completed_at": string | null,
+"created_at": string,
+"dest_address": string,
+"dest_lat": number,
+"dest_lng": number,
+"dest_location": unknown,
+"distance_km": number,
+"driver_id": string | null,
+"duration_min": number,
+"estimated_fare": number,
+"final_fare": number | null,
+"id": string,
+"origin_address": string,
+"origin_lat": number,
+"origin_lng": number,
+"origin_location": unknown,
+"passenger_comment": string | null,
+"passenger_id": string,
+"passenger_rating": number | null,
+"payment_method": Database["public"]['Enums']["payment_method"],
+"payment_status": Database["public"]['Enums']["payment_status"],
+"rated_at": string | null,
+"started_at": string | null,
+"status": Database["public"]['Enums']["ride_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "rides"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "update_ride_status":
 { Args: { "p_ride_id": string,"p_status": Database["public"]['Enums']["ride_status"] }; Returns: {
               "accepted_at": string | null,
@@ -393,9 +501,12 @@ isOneToOne: false
 "origin_lat": number,
 "origin_lng": number,
 "origin_location": unknown,
+"passenger_comment": string | null,
 "passenger_id": string,
+"passenger_rating": number | null,
 "payment_method": Database["public"]['Enums']["payment_method"],
 "payment_status": Database["public"]['Enums']["payment_status"],
+"rated_at": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
