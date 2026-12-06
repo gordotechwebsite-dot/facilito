@@ -1,5 +1,4 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
-import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -34,7 +33,6 @@ export default function AccountScreen() {
   const isApprovedDriver = driver?.status === 'approved';
   const mode = profile?.active_mode ?? 'passenger';
   const [uploading, setUploading] = useState(false);
-  const version = Constants.expoConfig?.version ?? '1.0.0';
 
   const changePhoto = async () => {
     if (!session) return;
@@ -209,18 +207,14 @@ export default function AccountScreen() {
           ))}
         </Card>
 
-        <View className="mt-2 flex-row items-center justify-between px-1">
-          <Text className="text-[13px] text-secondary">Versión de la app</Text>
+        <View className="mt-2 items-center">
           <Pressable
             onPress={confirmSignOut}
             accessibilityRole="button"
-            className="rounded-full bg-white px-5 py-2.5 active:opacity-70"
+            className="rounded-full bg-white px-6 py-2.5 active:opacity-70"
           >
             <Text className="text-[15px] font-semibold text-black">Cerrar sesión</Text>
           </Pressable>
-          <Text className="text-[13px] text-secondary" style={{ fontVariant: ['tabular-nums'] }}>
-            v{version}
-          </Text>
         </View>
 
         <Pressable
