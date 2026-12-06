@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+
 import { BackgroundLayout } from '@/components/ui/app-background';
 
 export default function AuthLayout() {

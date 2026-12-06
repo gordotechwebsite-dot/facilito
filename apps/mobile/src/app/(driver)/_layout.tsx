@@ -1,7 +1,7 @@
 import { Redirect, Stack, useSegments } from 'expo-router';
 
-import { useSession } from '@/lib/session';
 import { BackgroundLayout } from '@/components/ui/app-background';
+import { useSession } from '@/lib/session';
 
 export default function DriverLayout() {
   const { loading, session, driver } = useSession();
