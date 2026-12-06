@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -6,8 +6,11 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { formatCOP, type AppMode } from '@facilito/shared';
+
 import { FloatingButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
+import { Segmented } from '@/components/ui/segmented';
 import { pickImage } from '@/components/ui/upload-tile';
 import { errorMessage } from '@/lib/format';
 import { useSession } from '@/lib/session';
@@ -27,7 +30,9 @@ const ITEMS: { icon: IconName; label: string; href: Parameters<typeof router.pus
 
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
-  const { session, profile, refresh, signOut } = useSession();
+  const { session, profile, driver, refresh, setMode, signOut } = useSession();
+  const isApprovedDriver = driver?.status === 'approved';
+  const mode = profile?.active_mode ?? 'passenger';
   const [uploading, setUploading] = useState(false);
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -52,10 +57,33 @@ export default function AccountScreen() {
     }
   };
 
+  const leaveTo = (href: Parameters<typeof router.replace>[0]) => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace(href);
+  };
+
+  const switchMode = async (next: AppMode) => {
+    if (next === mode) return;
+    if (next === 'driver' && !isApprovedDriver) {
+      router.push(driver ? '/(driver)/review' : '/(driver)/onboarding');
+      return;
+    }
+    try {
+      await setMode(next);
+      leaveTo(next === 'driver' ? '/(driver)' : '/(passenger)');
+    } catch (e) {
+      Alert.alert('No se pudo cambiar de modo', errorMessage(e));
+    }
+  };
+
   const confirmSignOut = () =>
     Alert.alert('Cerrar sesión', '¿Seguro que quieres salir de Facilito?', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Cerrar sesión', style: 'destructive', onPress: () => void signOut() },
+      {
+        text: 'Cerrar sesión',
+        style: 'destructive',
+        onPress: () => void signOut().then(() => leaveTo('/')),
+      },
     ]);
 
   return (
@@ -105,6 +133,64 @@ export default function AccountScreen() {
             </Text>
           </View>
         </View>
+
+        <View className="gap-2">
+          <Segmented
+            value={mode}
+            onChange={(v) => void switchMode(v)}
+            options={[
+              { value: 'passenger', label: 'Modo Pasajero' },
+              { value: 'driver', label: 'Modo Conductor' },
+            ]}
+          />
+          {!isApprovedDriver ? (
+            <Text className="px-1 text-[12px] text-secondary">
+              {driver
+                ? 'Tu cuenta de conductor está en revisión.'
+                : 'Regístrate como conductor para ganar dinero con tu moto.'}
+            </Text>
+          ) : null}
+        </View>
+
+        {isApprovedDriver ? (
+          <Card>
+            <View className="flex-row items-center justify-between px-4 py-4">
+              <Text className="text-[15px] text-secondary">Saldo de créditos</Text>
+              <Text
+                className="text-[17px] font-semibold text-champagne"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {formatCOP(Number(driver?.credit_balance ?? 0))}
+              </Text>
+            </View>
+            <Divider />
+            <Pressable
+              onPress={() => router.push('/(driver)/topup')}
+              accessibilityRole="button"
+              className="flex-row items-center gap-4 px-4 py-4 active:opacity-60"
+            >
+              <Ionicons name="wallet-outline" size={22} color="#FFFFFF" />
+              <Text className="flex-1 text-[16px] font-medium text-white">Recargar créditos</Text>
+              <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+            </Pressable>
+          </Card>
+        ) : null}
+
+        {!driver ? (
+          <Card>
+            <Pressable
+              onPress={() => router.push('/(driver)/onboarding')}
+              accessibilityRole="button"
+              className="flex-row items-center gap-4 px-4 py-4 active:opacity-60"
+            >
+              <FontAwesome5 name="motorcycle" size={18} color="#FFFFFF" />
+              <Text className="flex-1 text-[16px] font-medium text-white">
+                Quiero ser conductor
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+            </Pressable>
+          </Card>
+        ) : null}
 
         <Card>
           {ITEMS.map((item, i) => (

@@ -7,7 +7,6 @@ import { formatCOP, type Ride } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
 import { IncomingRideCard } from '@/components/ride/incoming-ride-card';
-import { SideMenu } from '@/components/side-menu';
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { errorMessage } from '@/lib/format';
@@ -25,7 +24,6 @@ export default function DriverDashboard() {
   const { height } = useWindowDimensions();
   const { session, driver, refresh } = useSession();
   const { location } = useCurrentLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [toggling, setToggling] = useState(false);
   const [incoming, setIncoming] = useState<Ride | null>(null);
   const [accepting, setAccepting] = useState(false);
@@ -147,7 +145,7 @@ export default function DriverDashboard() {
           bottomInset={40}
         />
         <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
-          <FloatingButton icon="menu" label="Menú" onPress={() => setMenuOpen(true)} />
+          <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
         </View>
       </View>
 
@@ -209,7 +207,6 @@ export default function DriverDashboard() {
           </View>
         </Card>
       </ScrollView>
-      <SideMenu visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </View>
   );
 }

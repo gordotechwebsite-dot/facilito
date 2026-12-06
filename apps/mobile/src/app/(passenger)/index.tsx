@@ -20,7 +20,6 @@ import {
 } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
-import { SideMenu } from '@/components/side-menu';
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatKm } from '@/lib/format';
@@ -41,7 +40,6 @@ export default function PassengerHome() {
   const { session } = useSession();
   const { location } = useCurrentLocation();
   const { pickup, destination } = useTripDraft();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [quoteResult, setQuoteResult] = useState<{
     key: string;
@@ -225,7 +223,7 @@ export default function PassengerHome() {
           ) : (
             <View />
           )}
-          <FloatingButton icon="menu" label="Menú" onPress={() => setMenuOpen(true)} />
+          <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
         </View>
       </View>
 
@@ -348,7 +346,6 @@ export default function PassengerHome() {
           </Card>
         ) : null}
       </ScrollView>
-      <SideMenu visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </View>
   );
 }

@@ -17,7 +17,6 @@ import { formatCOP, PAYMENT_METHOD_LABELS, SUPPORT_EMERGENCY_NUMBER } from '@fac
 
 import { DarkMap } from '@/components/map/dark-map';
 import { PaymentQr } from '@/components/ride/payment-qr';
-import { SideMenu } from '@/components/side-menu';
 import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage } from '@/lib/format';
@@ -52,7 +51,6 @@ export default function PassengerRideScreen() {
   const { reroute } = useTripDraft();
   const [driver, setDriver] = useState<RideDriver | null>(null);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const status = ride?.status;
@@ -197,7 +195,7 @@ export default function PassengerRideScreen() {
           bottomInset={40}
         />
         <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
-          <FloatingButton icon="menu" label="Menú" onPress={() => setMenuOpen(true)} />
+          <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
         </View>
       </View>
 
@@ -306,7 +304,6 @@ export default function PassengerRideScreen() {
           <PrimaryButton title="Cancelar viaje" variant="danger" onPress={cancel} />
         ) : null}
       </ScrollView>
-      <SideMenu visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </View>
   );
 }
