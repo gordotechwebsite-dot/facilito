@@ -1,23 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  Pressable,
-  ScrollView,
-  Share,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCOP, PAYMENT_METHOD_LABELS, SUPPORT_EMERGENCY_NUMBER } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
-import { PaymentQr } from '@/components/ride/payment-qr';
+import { PaymentKey } from '@/components/ride/payment-key';
 import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatRating } from '@/lib/format';
@@ -49,7 +39,6 @@ interface RideDriver {
 export default function PassengerRideScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const { ride } = useRide(id);
   const unreadChat = useUnreadChat(id, ride?.passenger_id);
   const { reroute } = useTripDraft();
@@ -185,7 +174,7 @@ export default function PassengerRideScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <View style={{ height: Math.round(height * 0.5) }}>
+      <View className="flex-1">
         <DarkMap
           center={pickup!}
           route={
@@ -203,9 +192,7 @@ export default function PassengerRideScreen() {
         </View>
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
-      >
+      <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
         <Card>
           <View className="items-center px-4 py-4">
             <Text className="text-center text-[22px] font-semibold text-white" style={tabular}>
@@ -302,27 +289,21 @@ export default function PassengerRideScreen() {
           </Card>
         ) : null}
 
-        <Card className="gap-3 p-4">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-[15px] text-secondary">
-              Tarifa · {PAYMENT_METHOD_LABELS[ride.payment_method]}
-            </Text>
-            <Text className="text-[20px] font-semibold text-white" style={tabular}>
-              {formatCOP(Number(ride.estimated_fare))}
-            </Text>
-          </View>
+        <Card className="flex-row items-center justify-between gap-4 p-4">
           {payKey && status === 'in_progress' ? (
-            <>
-              <Divider />
-              <PaymentQr label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
-            </>
+            <View className="flex-1">
+              <PaymentKey label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
+            </View>
           ) : null}
+          <Text className="flex-1 text-right text-[24px] font-semibold text-white" style={tabular}>
+            {formatCOP(Number(ride.estimated_fare))}
+          </Text>
         </Card>
 
         {status !== 'in_progress' ? (
           <PrimaryButton title="Cancelar viaje" variant="danger" onPress={cancel} />
         ) : null}
-      </ScrollView>
+      </View>
     </View>
   );
 }
