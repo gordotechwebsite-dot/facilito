@@ -14,11 +14,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CITIES } from '@facilito/shared';
 
-import { FloatingButton } from '@/components/ui/buttons';
 import { Divider } from '@/components/ui/card';
 import { formatKm } from '@/lib/format';
 import { haversineKm, type LatLng } from '@/lib/geo';
-import { newPlacesSession, resolvePlace, searchPlaces, type PlaceSuggestion } from '@/lib/maps-api';
+import {
+  newPlacesSession,
+  resolvePlace,
+  reverseGeocode,
+  searchPlaces,
+  type PlaceSuggestion,
+} from '@/lib/maps-api';
 import {
   clearRecentPlaces,
   deleteSavedPlace,
@@ -68,6 +73,7 @@ export default function SearchScreen() {
   const [saved, setSaved] = useState<SavedPlace[]>([]);
   const [assigning, setAssigning] = useState<SavedKind | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const [field, setField] = useState<DraftTarget>(target);
   const session = useRef(newPlacesSession());
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -107,16 +113,45 @@ export default function SearchScreen() {
       reload();
       return;
     }
-    if (!(await isInServiceArea(place.coordinate, target === 'pickup'))) {
+    if (!(await isInServiceArea(place.coordinate, field === 'pickup'))) {
       Alert.alert(
         'Fuera de la zona de servicio',
-        target === 'pickup' ? PICKUP_OUT_OF_AREA_MESSAGE : OUT_OF_AREA_MESSAGE,
+        field === 'pickup' ? PICKUP_OUT_OF_AREA_MESSAGE : OUT_OF_AREA_MESSAGE,
       );
       return;
     }
-    tripDraft.set(target, place);
+    tripDraft.set(field, place);
     void recordPlaceUse(place).catch(() => undefined);
+    if (field === 'pickup' && !tripDraft.get().destination) {
+      focusField('destination');
+      return;
+    }
     router.back();
+  };
+
+  const focusField = (next: DraftTarget) => {
+    if (next === field) return;
+    session.current = newPlacesSession();
+    setField(next);
+    setQuery('');
+  };
+
+  const chooseCurrentLocation = async () => {
+    if (!userLocation || choosing) return;
+    setChoosing(true);
+    try {
+      const address = await reverseGeocode(userLocation);
+      tripDraft.set('pickup', {
+        title: 'Ubicación actual',
+        address,
+        coordinate: userLocation,
+        auto: true,
+      });
+      if (!tripDraft.get().destination) focusField('destination');
+      else router.back();
+    } finally {
+      setChoosing(false);
+    }
   };
 
   const chooseSuggestion = async (s: PlaceSuggestion) => {
@@ -151,14 +186,8 @@ export default function SearchScreen() {
     void clearRecentPlaces().catch(reload);
   };
 
-  const startAssigning = (kind: SavedKind) => {
-    setAssigning(kind);
-    setQuery('');
-    input.current?.focus();
-  };
-
   const openPin = () => {
-    const params = assigning ? `target=${target}&save=${assigning}` : `target=${target}`;
+    const params = assigning ? `target=${field}&save=${assigning}` : `target=${field}`;
     if (assigning) {
       setAssigning(null);
       router.push(`/(passenger)/pin?${params}`);
@@ -169,41 +198,99 @@ export default function SearchScreen() {
 
   const title = assigning
     ? `Guardar ${SLOT_LABELS[assigning].title.toLowerCase()}`
-    : target === 'pickup'
-      ? 'Punto de recogida'
-      : '¿A dónde vas?';
+    : target === 'reroute'
+      ? 'Cambia tu destino'
+      : 'Planifica tu viaje';
+
+  const fields: DraftTarget[] = assigning
+    ? [field]
+    : target === 'reroute'
+      ? ['reroute']
+      : ['pickup', 'destination'];
+  const valueOf = (t: DraftTarget) => {
+    const place = draft[t];
+    if (!place) return '';
+    return place.auto ? place.address : place.title;
+  };
+  const placeholderOf = (t: DraftTarget) =>
+    assigning ? 'Busca la dirección' : t === 'pickup' ? '¿Dónde te recogemos?' : '¿A dónde vas?';
 
   return (
-    <View className="flex-1 bg-transparent px-4" style={{ paddingTop: insets.top + 8 }}>
-      <View className="flex-row items-center gap-3">
-        <FloatingButton
-          icon={assigning ? 'close' : 'chevron-back'}
-          label={assigning ? 'Cancelar' : 'Atrás'}
+    <View className="flex-1 bg-canvas px-4" style={{ paddingTop: 8 }}>
+      <View className="mb-2 h-1 w-10 self-center rounded-full bg-line" />
+      <View className="h-12 flex-row items-center">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={assigning ? 'Cancelar' : 'Atrás'}
+          hitSlop={12}
           onPress={() => (assigning ? setAssigning(null) : router.back())}
-        />
-        <Text className="text-[17px] font-semibold text-white">{title}</Text>
+          className="h-10 w-10 justify-center active:opacity-60"
+        >
+          <Ionicons name={assigning ? 'close' : 'arrow-back'} size={24} color="#FFFFFF" />
+        </Pressable>
+        <Text className="flex-1 text-center text-[18px] font-semibold text-white">{title}</Text>
+        <View className="w-10" />
       </View>
-      <View className="mt-4 h-14 flex-row items-center gap-2 rounded-2xl border border-line bg-surface px-4">
-        <Ionicons name="search" size={18} color="#8E8E93" />
-        <TextInput
-          ref={input}
-          autoFocus
-          value={query}
-          onChangeText={setQuery}
-          placeholder={assigning ? 'Busca la dirección' : 'Dirección, lugar o negocio'}
-          placeholderTextColor="#525252"
-          keyboardAppearance="dark"
-          selectionColor="#D4B886"
-          autoCorrect={false}
-          className="flex-1 text-[17px] text-white"
-          returnKeyType="search"
-        />
-        {loading || choosing ? <ActivityIndicator color="#8E8E93" /> : null}
-        {query && !loading && !choosing ? (
-          <Pressable accessibilityLabel="Borrar texto" hitSlop={10} onPress={() => setQuery('')}>
-            <Ionicons name="close-circle" size={18} color="#525252" />
-          </Pressable>
-        ) : null}
+
+      <View className="mt-3 flex-row rounded-2xl border border-white px-3">
+        {fields.length > 1 ? (
+          <View className="items-center py-[19px] pr-3">
+            <View className="h-2.5 w-2.5 rounded-full bg-white" />
+            <View className="w-px flex-1 bg-white" />
+            <View className="h-2.5 w-2.5 bg-white" />
+          </View>
+        ) : (
+          <View className="justify-center pr-3">
+            <Ionicons name="search" size={18} color="#8E8E93" />
+          </View>
+        )}
+        <View className="flex-1">
+          {fields.map((t, i) => {
+            const active = t === field;
+            return (
+              <View key={t}>
+                {i > 0 ? <Divider /> : null}
+                <Pressable
+                  onPress={() => focusField(t)}
+                  className="h-12 flex-row items-center gap-2"
+                >
+                  {active ? (
+                    <TextInput
+                      ref={input}
+                      autoFocus
+                      value={query}
+                      onChangeText={setQuery}
+                      placeholder={valueOf(t) || placeholderOf(t)}
+                      placeholderTextColor={valueOf(t) ? '#FFFFFF' : '#8E8E93'}
+                      keyboardAppearance="dark"
+                      selectionColor="#D4B886"
+                      autoCorrect={false}
+                      className="flex-1 text-[16px] text-white"
+                      returnKeyType="search"
+                    />
+                  ) : (
+                    <Text
+                      className={`flex-1 text-[16px] ${valueOf(t) ? 'text-white' : 'text-secondary'}`}
+                      numberOfLines={1}
+                    >
+                      {valueOf(t) || placeholderOf(t)}
+                    </Text>
+                  )}
+                  {active && (loading || choosing) ? <ActivityIndicator color="#8E8E93" /> : null}
+                  {active && query && !loading && !choosing ? (
+                    <Pressable
+                      accessibilityLabel="Borrar texto"
+                      hitSlop={10}
+                      onPress={() => setQuery('')}
+                    >
+                      <Ionicons name="close-circle" size={18} color="#525252" />
+                    </Pressable>
+                  ) : null}
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
       </View>
 
       <ScrollView className="mt-3" keyboardShouldPersistTaps="handled">
@@ -237,42 +324,31 @@ export default function SearchScreen() {
           </>
         ) : assigning ? null : (
           <>
-            {(['home', 'work'] as const).map((kind) => {
-              const place = kind === 'home' ? home : work;
-              return place ? (
+            {field === 'pickup' && userLocation ? (
+              <PlaceRow
+                icon="navigate-outline"
+                title="Ubicación actual"
+                subtitle="Usar mi GPS como punto de recogida"
+                onPress={() => void chooseCurrentLocation()}
+              />
+            ) : null}
+            {[home, work].map((place) =>
+              place ? (
                 <PlaceRow
-                  key={kind}
-                  icon={SLOT_LABELS[kind].icon}
-                  title={SLOT_LABELS[kind].title}
+                  key={place.id}
+                  icon={KIND_ICON[place.kind]}
+                  title={place.kind === 'frequent' ? place.title : SLOT_LABELS[place.kind].title}
                   subtitle={place.address}
                   distanceKm={distanceTo(toCoordinate(place))}
                   onPress={() => void chooseSaved(place)}
                   onRemove={() => remove(place.id)}
                 />
-              ) : (
-                <PlaceRow
-                  key={kind}
-                  icon={SLOT_LABELS[kind].icon}
-                  title={`Agregar ${SLOT_LABELS[kind].title.toLowerCase()}`}
-                  subtitle="Guárdala para pedir más rápido"
-                  onPress={() => startAssigning(kind)}
-                />
-              );
-            })}
-            {recents.length > 0 ? (
-              <View className="mt-5 flex-row items-center justify-between pb-1">
-                <Text className="text-[13px] font-semibold uppercase tracking-wider text-secondary">
-                  Recientes
-                </Text>
-                <Pressable accessibilityRole="button" hitSlop={10} onPress={clearRecents}>
-                  <Text className="text-[13px] font-semibold text-champagne">Borrar recientes</Text>
-                </Pressable>
-              </View>
-            ) : null}
+              ) : null,
+            )}
             {recents.map((p) => (
               <PlaceRow
                 key={p.id}
-                icon="time-outline"
+                icon="location-outline"
                 title={p.title}
                 subtitle={p.address}
                 distanceKm={distanceTo(toCoordinate(p))}
@@ -280,13 +356,23 @@ export default function SearchScreen() {
                 onRemove={() => remove(p.id)}
               />
             ))}
+            {recents.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={10}
+                onPress={clearRecents}
+                className="self-start py-2"
+              >
+                <Text className="text-[13px] font-semibold text-champagne">Borrar recientes</Text>
+              </Pressable>
+            ) : null}
           </>
         )}
-        <Divider />
+        <Divider className="my-2" />
         <PlaceRow
           icon="pin-outline"
-          title="Fijar ubicación en el mapa"
-          subtitle="Para zonas rurales o puntos sin dirección exacta"
+          title="Establece la ubicación en el mapa"
+          subtitle=""
           onPress={openPin}
         />
         <View style={{ height: insets.bottom + 24 }} />
@@ -311,12 +397,9 @@ function PlaceRow({
   onRemove?: () => void;
 }) {
   return (
-    <Pressable
-      onPress={onPress}
-      className="flex-row items-center gap-3 border-b border-line py-4 active:opacity-60"
-    >
+    <Pressable onPress={onPress} className="flex-row items-center gap-3 py-3 active:opacity-60">
       <View className="w-10 items-center">
-        <Ionicons name={icon} size={20} color="#8E8E93" />
+        <Ionicons name={icon} size={22} color="#FFFFFF" />
         {distanceKm != null ? (
           <Text className="mt-1 text-[11px] text-secondary" numberOfLines={1}>
             {formatKm(distanceKm)}
