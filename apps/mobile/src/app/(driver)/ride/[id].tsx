@@ -1,27 +1,19 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  Platform,
-  ScrollView,
-  Pressable,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCOP, PAYMENT_METHOD_LABELS } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
-import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
-import { Card, Divider } from '@/components/ui/card';
+import { NavAppLogo, NavAppPickerModal } from '@/components/ride/nav-app-picker';
+import { PrimaryButton, QuickAction } from '@/components/ui/buttons';
+import { Card } from '@/components/ui/card';
 import { errorMessage, formatKm, formatRating } from '@/lib/format';
 import { type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
-import { getPreferences } from '@/lib/preferences';
+import { navAppInfo, openNavigation } from '@/lib/navigation-apps';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { useCurrentLocation } from '@/lib/use-current-location';
@@ -39,55 +31,10 @@ interface RidePassenger {
   rating_count: number;
 }
 
-/** Abre la navegación externa hacia un punto (usa la app preferida si hay una). */
-async function openNavigation(point: LatLng) {
-  const { latitude: lat, longitude: lng } = point;
-  const open = async (app: string, fallback: string) => {
-    const ok = await Linking.canOpenURL(app).catch(() => false);
-    await Linking.openURL(ok ? app : fallback);
-  };
-  const options = [
-    ...(Platform.OS === 'ios'
-      ? [
-          {
-            text: 'Apple Maps',
-            onPress: () => void Linking.openURL(`maps://?daddr=${lat},${lng}&dirflg=d`),
-          },
-        ]
-      : []),
-    {
-      text: 'Google Maps',
-      onPress: () =>
-        void open(
-          `comgooglemaps://?daddr=${lat},${lng}&directionsmode=driving`,
-          `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
-        ),
-    },
-    {
-      text: 'Waze',
-      onPress: () =>
-        void open(
-          `waze://?ll=${lat},${lng}&navigate=yes`,
-          `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
-        ),
-    },
-    { text: 'Cancelar', style: 'cancel' as const },
-  ];
-  const { navApp } = await getPreferences();
-  const preferred = { apple: 'Apple Maps', google: 'Google Maps', waze: 'Waze', ask: null }[navApp];
-  const option = options.find((o) => o.text === preferred);
-  if (option && 'onPress' in option && option.onPress) {
-    option.onPress();
-    return;
-  }
-  Alert.alert('Abrir navegación', 'Elige una aplicación', options);
-}
-
 export default function DriverRideScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
-  const { refresh } = useSession();
+  const { driver, refresh } = useSession();
   const { ride } = useRide(id);
   const unreadChat = useUnreadChat(id, ride?.driver_id ?? undefined);
   const { location, permissionDenied } = useCurrentLocation();
@@ -95,11 +42,21 @@ export default function DriverRideScreen() {
   const [passenger, setPassenger] = useState<RidePassenger | null>(null);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
   const [busy, setBusy] = useState(false);
+  const [picker, setPicker] = useState<'first' | 'navigate' | null>(null);
+  const askedNavApp = useRef(false);
+  const navApp = navAppInfo(driver?.nav_app);
 
   const status = ride?.status;
   const pickup = ride ? { latitude: ride.origin_lat, longitude: ride.origin_lng } : null;
   const dest = ride ? { latitude: ride.dest_lat, longitude: ride.dest_lng } : null;
   const target = status === 'in_progress' ? dest : pickup;
+
+  // En su primer viaje (o si su app no existe en este celular) el conductor elige con qué navegar.
+  useEffect(() => {
+    if (!driver || navAppInfo(driver.nav_app) || askedNavApp.current) return;
+    askedNavApp.current = true;
+    setPicker('first');
+  }, [driver]);
 
   useInterval(
     () => {
@@ -199,6 +156,12 @@ export default function DriverRideScreen() {
       },
     ]);
 
+  const navigate = () => {
+    if (!target) return;
+    if (navApp) void openNavigation(navApp.value, target);
+    else setPicker('navigate');
+  };
+
   const [destTitle, destAddress] = ride.dest_address.split(' · ');
   const step =
     status === 'accepted'
@@ -217,7 +180,7 @@ export default function DriverRideScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <View style={{ height: Math.round(height * 0.5) }}>
+      <View className="flex-1">
         <DarkMap
           center={position ?? pickup}
           route={routeCoords.length > 1 ? { coordinates: routeCoords, variant: 'active' } : null}
@@ -226,32 +189,32 @@ export default function DriverRideScreen() {
           moto={position}
           bottomInset={40}
         />
-        <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
-          <FloatingButton
-            icon="navigate"
-            label="Abrir navegación"
-            onPress={() => target && openNavigation(target)}
-          />
-        </View>
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
-      >
+      <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
         <Card>
-          <View className="items-center px-4 py-4">
+          <View className="px-4 py-4">
             <Text className="text-center text-[22px] font-semibold text-white">{step.title}</Text>
-            <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={2}>
-              {step.place}
-            </Text>
-          </View>
-          <Divider />
-          <View className="p-4">
-            <PrimaryButton
-              title="Abrir en Apple Maps / Google Maps / Waze"
-              variant="outline"
-              onPress={() => target && openNavigation(target)}
-            />
+            <View className="mt-2 flex-row items-center gap-3">
+              <Text className="flex-1 text-[14px] text-secondary" numberOfLines={2}>
+                {step.place}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  navApp ? `Navegar con ${navApp.label}` : 'Elegir app de navegación'
+                }
+                onPress={navigate}
+                hitSlop={10}
+                className="h-12 w-12 items-center justify-center active:opacity-60"
+              >
+                {navApp ? (
+                  <NavAppLogo app={navApp} height={40} />
+                ) : (
+                  <Ionicons name="navigate-circle-outline" size={40} color="#FFFFFF" />
+                )}
+              </Pressable>
+            </View>
           </View>
         </Card>
 
@@ -295,14 +258,6 @@ export default function DriverRideScreen() {
               label="Llamar"
               onPress={() => passenger?.phone && void Linking.openURL(`tel:${passenger.phone}`)}
             />
-            <QuickAction
-              icon="logo-whatsapp"
-              label="WhatsApp"
-              onPress={() =>
-                passenger?.phone &&
-                void Linking.openURL(`https://wa.me/${passenger.phone.replace('+', '')}`)
-              }
-            />
           </View>
         </Card>
 
@@ -330,7 +285,17 @@ export default function DriverRideScreen() {
             <PrimaryButton title="Cancelar viaje" variant="danger" onPress={cancel} />
           ) : null}
         </Card>
-      </ScrollView>
+      </View>
+      <NavAppPickerModal
+        visible={picker !== null}
+        value={driver?.nav_app}
+        onClose={() => setPicker(null)}
+        onSaved={(app) => {
+          const open = picker === 'navigate';
+          setPicker(null);
+          if (open && target) void openNavigation(app, target);
+        }}
+      />
     </View>
   );
 }

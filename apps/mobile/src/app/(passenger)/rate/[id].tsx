@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 
 import { formatCOP, PAYMENT_METHOD_LABELS } from '@facilito/shared';
 
-import { PaymentQr } from '@/components/ride/payment-qr';
+import { PaymentKey } from '@/components/ride/payment-key';
 import { RatingForm } from '@/components/ride/rating-form';
 import { PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
@@ -90,7 +90,7 @@ export default function RateRideScreen() {
         {payKey ? (
           <>
             <Divider />
-            <PaymentQr label={PAYMENT_METHOD_LABELS[ride!.payment_method]} value={payKey} />
+            <PaymentKey label={PAYMENT_METHOD_LABELS[ride!.payment_method]} value={payKey} />
           </>
         ) : null}
       </Card>
