@@ -14,7 +14,10 @@ import { supabase } from '@/lib/supabase';
 type Method = 'phone' | 'email';
 
 // Cuenta de pasajero de supabase/seed.sql; el botón solo existe en desarrollo (Expo Go).
-const DEMO_ACCOUNT = { email: 'pasajero@facilito.test', password: 'Facilito123!' };
+const DEMO_ACCOUNTS = {
+  passenger: { email: 'pasajero@facilito.test', password: 'Facilito123!' },
+  driver: { email: 'conductor@facilito.test', password: 'Facilito123!' },
+} as const;
 
 export default function SignInScreen() {
   const [method, setMethod] = useState<Method>('phone');
@@ -72,10 +75,19 @@ export default function SignInScreen() {
       done();
     });
 
-  const demoSignIn = () =>
+  const demoSignIn = (mode: keyof typeof DEMO_ACCOUNTS) =>
     run(async () => {
-      const { error: e } = await supabase.auth.signInWithPassword(DEMO_ACCOUNT);
+      const { data, error: e } = await supabase.auth.signInWithPassword(DEMO_ACCOUNTS[mode]);
       if (e) throw e;
+      const { error: modeError } = await supabase
+        .from('profiles')
+        .update({ active_mode: mode })
+        .eq('id', data.user.id);
+      if (modeError) throw modeError;
+      // Entrar de nuevo para que la sesión cargue el perfil ya con el modo elegido.
+      await supabase.auth.signOut({ scope: 'local' });
+      const { error: again } = await supabase.auth.signInWithPassword(DEMO_ACCOUNTS[mode]);
+      if (again) throw again;
       done();
     });
 
@@ -181,13 +193,22 @@ export default function SignInScreen() {
       )}
 
       {__DEV__ ? (
-        <PrimaryButton
-          title="Prueba"
-          variant="gold"
-          className="mt-3"
-          loading={loading}
-          onPress={demoSignIn}
-        />
+        <View className="mt-3 flex-row gap-3">
+          <PrimaryButton
+            title="Prueba pasajero"
+            variant="gold"
+            className="flex-1"
+            loading={loading}
+            onPress={() => demoSignIn('passenger')}
+          />
+          <PrimaryButton
+            title="Prueba conductor"
+            variant="gold"
+            className="flex-1"
+            loading={loading}
+            onPress={() => demoSignIn('driver')}
+          />
+        </View>
       ) : null}
 
       <Text className="mt-4 text-center text-[12px] text-secondary">
