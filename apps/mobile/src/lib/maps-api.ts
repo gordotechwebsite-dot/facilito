@@ -153,6 +153,7 @@ async function googleAutocomplete(
   sessionToken?: string,
   restriction?: Rectangle,
 ): Promise<PlaceSuggestion[] | null> {
+  const point = { latitude: near.latitude, longitude: near.longitude };
   const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
     method: 'POST',
     headers: googleHeaders(),
@@ -163,8 +164,8 @@ async function googleAutocomplete(
       includedRegionCodes: ['co'],
       ...(restriction
         ? { locationRestriction: { rectangle: restriction } }
-        : { locationBias: { circle: { center: near, radius: BIAS_RADIUS_M } } }),
-      origin: near,
+        : { locationBias: { circle: { center: point, radius: BIAS_RADIUS_M } } }),
+      origin: point,
       ...(sessionToken ? { sessionToken } : {}),
     }),
   });
