@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(5);
+select plan(7);
 
 create function pg_temp.login(p_user uuid) returns void language plpgsql as $$
 begin
@@ -19,6 +19,7 @@ update driver_profiles set location_updated_at = now() where user_id = :conducto
 select pg_temp.login(:conductor);
 select set_driver_online(true);
 select update_driver_location(5.5340, -73.3620);
+select register_push_token('ExponentPushToken[conductor-req]', 'ios');
 
 -- Solicitud con recogida en Duitama.
 select pg_temp.login(:pasajero);
@@ -38,6 +39,18 @@ select throws_ok($$select accept_ride((select r.id from rides r where r.passenge
 select update_driver_location(5.8300, -73.0300);
 select is((select count(*)::int from rides where status = 'searching'), 1,
   'el conductor que está en Duitama ve la solicitud aunque su ciudad sea Tunja');
+reset role;
+select ok(not exists(select 1 from net.http_request_queue
+  where convert_from(body, 'utf8') like '%ExponentPushToken[conductor-req]%'),
+  'al crearse, la solicitud no avisa al conductor que estaba en Tunja');
+set local session_replication_role = replica;
+update rides set created_at = now() - interval '2 minutes' where status = 'searching';
+set local session_replication_role = origin;
+select private.push_pending_ride_requests();
+select ok(exists(select 1 from net.http_request_queue
+  where convert_from(body, 'utf8')::jsonb @> '[{"to": "ExponentPushToken[conductor-req]", "data": {"kind": "ride_request"}}]'),
+  'cada minuto se repite el aviso a los conductores cercanos mientras nadie acepta');
+select pg_temp.login(:conductor);
 select lives_ok($$select accept_ride((select id from rides where status = 'searching'))$$,
   'el conductor que está en Duitama acepta el viaje');
 select is((select status::text from rides where driver_id = auth.uid()), 'accepted', 'el viaje quedó asignado');

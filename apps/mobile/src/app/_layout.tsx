@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ChatAlerts } from '@/components/ride/chat-alerts';
+import { DriverRequestAlerts } from '@/components/ride/driver-request-alerts';
 import { BackgroundLayout } from '@/components/ui/app-background';
 import { SessionProvider } from '@/lib/session';
 
@@ -22,6 +23,7 @@ export default function RootLayout() {
           }}
         />
         <ChatAlerts />
+        <DriverRequestAlerts />
       </SessionProvider>
     </SafeAreaProvider>
   );
