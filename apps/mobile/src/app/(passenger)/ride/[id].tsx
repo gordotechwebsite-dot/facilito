@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatCOP, PAYMENT_METHOD_LABELS, SUPPORT_EMERGENCY_NUMBER } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
-import { PaymentQr } from '@/components/ride/payment-qr';
+import { PaymentKey } from '@/components/ride/payment-key';
 import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatRating } from '@/lib/format';
@@ -309,7 +309,7 @@ export default function PassengerRideScreen() {
           {payKey && status === 'in_progress' ? (
             <>
               <Divider />
-              <PaymentQr label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
+              <PaymentKey label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
             </>
           ) : null}
         </Card>
