@@ -8,6 +8,7 @@ import { ChatAlerts } from '@/components/ride/chat-alerts';
 import { DriverRequestAlerts } from '@/components/ride/driver-request-alerts';
 import { BackgroundLayout } from '@/components/ui/app-background';
 import { SessionProvider } from '@/lib/session';
+import '@/lib/web-alert';
 
 export default function RootLayout() {
   return (
