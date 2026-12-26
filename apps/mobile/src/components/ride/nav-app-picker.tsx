@@ -20,29 +20,6 @@ export function NavAppLogo({ app, height = app.height }: { app: NavAppInfo; heig
   );
 }
 
-/** Botón con el logo de la app del conductor. */
-export function NavAppButton({
-  app,
-  label,
-  onPress,
-}: {
-  app: NavAppInfo;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label} con ${app.label}`}
-      onPress={onPress}
-      className="h-14 flex-row items-center justify-center gap-3 rounded-2xl border border-floating-line bg-floating active:opacity-80"
-    >
-      <NavAppLogo app={app} />
-      <Text className="text-[17px] font-semibold text-white">{label}</Text>
-    </Pressable>
-  );
-}
-
 /** Lista para elegir la app de navegación; guarda la elección en el perfil del conductor. */
 export function NavAppOptions({
   value,

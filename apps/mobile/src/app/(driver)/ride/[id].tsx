@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -15,9 +16,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatCOP, PAYMENT_METHOD_LABELS } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
-import { NavAppButton, NavAppPickerModal } from '@/components/ride/nav-app-picker';
+import { NavAppLogo, NavAppPickerModal } from '@/components/ride/nav-app-picker';
 import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
-import { Card, Divider } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { errorMessage, formatKm, formatRating } from '@/lib/format';
 import { type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
@@ -199,11 +200,7 @@ export default function DriverRideScreen() {
           bottomInset={40}
         />
         <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
-          <FloatingButton
-            icon="navigate"
-            label="Abrir navegación"
-            onPress={navigate}
-          />
+          <FloatingButton icon="navigate" label="Abrir navegación" onPress={navigate} />
         </View>
       </View>
 
@@ -211,27 +208,28 @@ export default function DriverRideScreen() {
         contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
       >
         <Card>
-          <View className="items-center px-4 py-4">
+          <View className="px-4 py-4">
             <Text className="text-center text-[22px] font-semibold text-white">{step.title}</Text>
-            <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={2}>
-              {step.place}
-            </Text>
-          </View>
-          <Divider />
-          <View className="p-4">
-            {navApp ? (
-              <NavAppButton
-                app={navApp}
-                label={status === 'in_progress' ? 'Ir al destino' : 'Ir a la recogida'}
+            <View className="mt-2 flex-row items-center gap-3">
+              <Text className="flex-1 text-[14px] text-secondary" numberOfLines={2}>
+                {step.place}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  navApp ? `Navegar con ${navApp.label}` : 'Elegir app de navegación'
+                }
                 onPress={navigate}
-              />
-            ) : (
-              <PrimaryButton
-                title="Elegir app de navegación"
-                variant="outline"
-                onPress={() => setPicker('navigate')}
-              />
-            )}
+                hitSlop={10}
+                className="h-12 w-12 items-center justify-center active:opacity-60"
+              >
+                {navApp ? (
+                  <NavAppLogo app={navApp} height={40} />
+                ) : (
+                  <Ionicons name="navigate-circle-outline" size={40} color="#FFFFFF" />
+                )}
+              </Pressable>
+            </View>
           </View>
         </Card>
 
