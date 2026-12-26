@@ -167,10 +167,9 @@ export default function RideChatScreen() {
             accessibilityRole="button"
             accessibilityLabel="Emergencia: reportar esta conversación"
             onPress={askEmergency}
-            className="h-11 flex-row items-center gap-1.5 rounded-full border border-danger/50 bg-danger/15 px-3.5 active:opacity-70"
+            className="h-11 w-11 items-center justify-center rounded-full border border-danger/50 bg-danger/15 active:opacity-70"
           >
-            <Ionicons name="shield-checkmark-outline" size={18} color="#FF453A" />
-            <Text className="text-sm font-semibold text-danger">Emergencia</Text>
+            <Ionicons name="shield-checkmark-outline" size={22} color="#FF453A" />
           </Pressable>
         ) : null}
       </View>
