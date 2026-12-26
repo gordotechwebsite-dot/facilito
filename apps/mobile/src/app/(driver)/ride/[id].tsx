@@ -28,6 +28,7 @@ import { useCurrentLocation } from '@/lib/use-current-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
+import { useUnreadChat } from '@/lib/use-ride-chat';
 
 const tabular = { fontVariant: ['tabular-nums' as const] };
 
@@ -88,6 +89,7 @@ export default function DriverRideScreen() {
   const { height } = useWindowDimensions();
   const { refresh } = useSession();
   const { ride } = useRide(id);
+  const unreadChat = useUnreadChat(id, ride?.driver_id ?? undefined);
   const { location, permissionDenied } = useCurrentLocation();
   const position = useDriverLocationBroadcast(true, permissionDenied ? null : location);
   const [passenger, setPassenger] = useState<RidePassenger | null>(null);
@@ -282,6 +284,12 @@ export default function DriverRideScreen() {
             </View>
           </View>
           <View className="flex-row gap-2">
+            <QuickAction
+              icon="chatbubble-ellipses-outline"
+              label="Mensaje"
+              badge={unreadChat}
+              onPress={() => router.push({ pathname: '/chat/[id]', params: { id } })}
+            />
             <QuickAction
               icon="call-outline"
               label="Llamar"

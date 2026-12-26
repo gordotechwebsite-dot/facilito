@@ -1,6 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { ActivityIndicator, Platform, Pressable, Text, type PressableProps } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  Text,
+  View,
+  type PressableProps,
+} from 'react-native';
 
 function tap() {
   if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -82,11 +89,13 @@ export function QuickAction({
   label,
   onPress,
   tone = 'default',
+  badge = 0,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   tone?: 'default' | 'danger';
+  badge?: number;
 }) {
   return (
     <Pressable
@@ -98,7 +107,14 @@ export function QuickAction({
       }}
       className="flex-1 items-center gap-1.5 rounded-2xl border border-floating-line bg-floating py-3 active:opacity-70"
     >
-      <Ionicons name={icon} size={20} color={tone === 'danger' ? '#FF453A' : '#FFFFFF'} />
+      <View>
+        <Ionicons name={icon} size={20} color={tone === 'danger' ? '#FF453A' : '#FFFFFF'} />
+        {badge > 0 ? (
+          <View className="absolute -right-2.5 -top-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1">
+            <Text className="text-[10px] font-bold text-white">{badge > 9 ? '9+' : badge}</Text>
+          </View>
+        ) : null}
+      </View>
       <Text className={`text-xs font-medium ${tone === 'danger' ? 'text-danger' : 'text-white'}`}>
         {label}
       </Text>

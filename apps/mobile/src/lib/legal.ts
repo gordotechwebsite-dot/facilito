@@ -143,6 +143,10 @@ export const LEGAL_SECTIONS: LegalSection[] = [
         text: '**Datos de transacciones:** Historial de viajes, favores solicitados, métodos de pago y calificaciones.',
       },
       {
+        type: 'li',
+        text: '**Mensajes del chat del viaje:** Las conversaciones entre pasajero y conductor se guardan con el viaje. Solo las ven ellos dos y el equipo de Facilito, que puede revisarlas para prevenir abusos, atender reclamos y proteger tu seguridad.',
+      },
+      {
         type: 'p',
         text: '**Finalidad del tratamiento.** Utilizamos tu información exclusivamente para operar y mejorar el servicio, procesar pagos, prevenir fraudes, atender reportes de soporte o incidentes y cumplir con requerimientos legales. No vendemos tus datos personales a terceros.',
       },

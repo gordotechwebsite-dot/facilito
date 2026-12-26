@@ -26,6 +26,7 @@ import { supabase } from '@/lib/supabase';
 import { tripDraft, useTripDraft } from '@/lib/trip-draft';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
+import { useUnreadChat } from '@/lib/use-ride-chat';
 
 const tabular = { fontVariant: ['tabular-nums' as const] };
 
@@ -49,6 +50,7 @@ export default function PassengerRideScreen() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const { ride } = useRide(id);
+  const unreadChat = useUnreadChat(id, ride?.passenger_id);
   const { reroute } = useTripDraft();
   const [driver, setDriver] = useState<RideDriver | null>(null);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
@@ -274,6 +276,12 @@ export default function PassengerRideScreen() {
               </View>
             </View>
             <View className="flex-row gap-2">
+              <QuickAction
+                icon="chatbubble-ellipses-outline"
+                label="Mensaje"
+                badge={unreadChat}
+                onPress={() => router.push({ pathname: '/chat/[id]', params: { id } })}
+              />
               <QuickAction
                 icon="call-outline"
                 label="Llamar"
