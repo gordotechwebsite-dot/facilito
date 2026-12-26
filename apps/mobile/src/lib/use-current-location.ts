@@ -44,7 +44,11 @@ async function locate(prompt: boolean): Promise<boolean> {
       if (prompt && !canAskAgain) offerSettings();
       return false;
     }
-    const last = await Location.getLastKnownPositionAsync();
+    // Una posición guardada vieja o imprecisa pondría la recogida lejos de donde está el usuario.
+    const last = await Location.getLastKnownPositionAsync({
+      maxAge: 2 * 60_000,
+      requiredAccuracy: 100,
+    });
     if (last) update({ location: last.coords, permissionDenied: false }, true);
     const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
     update({ location: current.coords, permissionDenied: false }, true);

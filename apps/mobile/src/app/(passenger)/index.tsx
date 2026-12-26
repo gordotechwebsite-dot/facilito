@@ -23,6 +23,7 @@ import { DarkMap } from '@/components/map/dark-map';
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatKm } from '@/lib/format';
+import { haversineKm } from '@/lib/geo';
 import { getRoute, reverseGeocode, type RouteResult } from '@/lib/maps-api';
 import { getPreferences } from '@/lib/preferences';
 import { useSession } from '@/lib/session';
@@ -33,6 +34,8 @@ import { useDemoMotos } from '@/lib/use-demo-motos';
 import { useInterval } from '@/lib/use-interval';
 
 const tabular = { fontVariant: ['tabular-nums' as const] };
+/** Si el GPS corrige la posición más que esto, la recogida automática se mueve. */
+const PICKUP_REFRESH_M = 25;
 
 export default function PassengerHome() {
   const insets = useSafeAreaInsets();
@@ -69,12 +72,22 @@ export default function PassengerHome() {
     getPreferences().then((p) => setPayment(p.payment));
   }, []);
 
-  // La recogida por defecto es la ubicación actual.
+  // La recogida por defecto es la ubicación actual, y se corrige cuando el GPS afina la posición.
   useEffect(() => {
-    if (!location || tripDraft.get().pickup) return;
-    reverseGeocode(location).then((address) =>
-      tripDraft.set('pickup', { title: 'Ubicación actual', address, coordinate: location }),
-    );
+    if (!location) return;
+    const isAuto = (p: typeof pickup) => !p || p.auto;
+    const current = tripDraft.get().pickup;
+    if (!isAuto(current)) return;
+    if (current && haversineKm(current.coordinate, location) * 1000 < PICKUP_REFRESH_M) return;
+    reverseGeocode(location).then((address) => {
+      if (!isAuto(tripDraft.get().pickup)) return;
+      tripDraft.set('pickup', {
+        title: 'Ubicación actual',
+        address,
+        coordinate: location,
+        auto: true,
+      });
+    });
   }, [location]);
 
   const pickupPoint = pickup?.coordinate ?? location;
