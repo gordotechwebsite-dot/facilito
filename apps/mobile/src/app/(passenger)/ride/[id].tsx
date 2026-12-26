@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, Share, Text, View } from 'react-native';
@@ -24,6 +25,7 @@ const tabular = { fontVariant: ['tabular-nums' as const] };
 
 interface RideDriver {
   full_name: string;
+  avatar_url: string | null;
   phone: string | null;
   rating_avg: number;
   rating_count: number;
@@ -202,6 +204,12 @@ export default function PassengerRideScreen() {
           ? 'Tu conductor llegó'
           : `Llegando en ${etaMin ?? ride.duration_min} min a las ${clockIn(etaMin ?? Number(ride.duration_min))}`;
 
+  const openDriverProfile = () =>
+    router.push({
+      pathname: '/account/reviews',
+      params: { user: ride?.driver_id ?? '', role: 'driver', ride: id },
+    });
+
   const cancel = () =>
     Alert.alert('¿Cancelar el viaje?', undefined, [
       { text: 'No', style: 'cancel' },
@@ -328,31 +336,36 @@ export default function PassengerRideScreen() {
         {hasDriver && driver ? (
           <Card className="gap-4 p-4">
             <View className="flex-row items-center gap-3">
-              <View className="h-12 w-12 items-center justify-center rounded-full border border-line bg-black">
-                <Text className="text-lg font-semibold text-white">
-                  {driver.full_name.charAt(0)}
-                </Text>
-              </View>
-              <View className="flex-1">
-                <Text className="text-[17px] font-semibold text-white">{driver.full_name}</Text>
-                <Text className="text-[13px] text-secondary">
-                  {driver.motorcycle_brand} {driver.motorcycle_model} · {driver.motorcycle_color}
-                </Text>
-                <Pressable
-                  disabled={!ride?.driver_id}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/account/reviews',
-                      params: { user: ride?.driver_id ?? '', role: 'driver' },
-                    })
-                  }
-                  hitSlop={6}
-                >
-                  <Text className="text-[13px] text-secondary underline">
-                    {formatRating(driver.rating_avg, driver.rating_count)} · Ver comentarios
+              <Pressable
+                disabled={!ride?.driver_id}
+                onPress={openDriverProfile}
+                accessibilityRole="button"
+                accessibilityLabel={`Ver perfil de ${driver.full_name}`}
+                className="flex-1 flex-row items-center gap-3 active:opacity-70"
+              >
+                <View className="h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-line bg-black">
+                  {driver.avatar_url ? (
+                    <Image
+                      source={{ uri: driver.avatar_url }}
+                      style={{ width: '100%', height: '100%' }}
+                      contentFit="cover"
+                    />
+                  ) : (
+                    <Text className="text-lg font-semibold text-white">
+                      {driver.full_name.charAt(0)}
+                    </Text>
+                  )}
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[17px] font-semibold text-white">{driver.full_name}</Text>
+                  <Text className="text-[13px] text-secondary">
+                    {driver.motorcycle_brand} {driver.motorcycle_model} · {driver.motorcycle_color}
                   </Text>
-                </Pressable>
-              </View>
+                  <Text className="text-[13px] text-secondary underline">
+                    {formatRating(driver.rating_avg, driver.rating_count)} · Ver perfil
+                  </Text>
+                </View>
+              </Pressable>
               <View className="items-center">
                 <Text className="mb-1 text-center text-[11px] font-semibold tracking-widest text-secondary">
                   PLACA

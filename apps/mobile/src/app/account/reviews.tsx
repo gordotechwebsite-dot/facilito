@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
@@ -14,6 +15,15 @@ interface Summary {
   full_name: string;
   rating_avg: number;
   rating_count: number;
+}
+
+interface DriverInfo {
+  full_name: string;
+  avatar_url: string | null;
+  motorcycle_brand: string | null;
+  motorcycle_model: string | null;
+  motorcycle_color: string | null;
+  motorcycle_plate: string | null;
 }
 
 interface Review {
@@ -44,7 +54,7 @@ function Stars({ value, size }: { value: number; size: number }) {
 
 /** Calificación y comentarios públicos de un usuario como conductor o pasajero. */
 export default function ReviewsScreen() {
-  const params = useLocalSearchParams<{ user?: string; role?: string }>();
+  const params = useLocalSearchParams<{ user?: string; role?: string; ride?: string }>();
   const { session, profile } = useSession();
   const own = !params.user || params.user === session?.user.id;
   const userId = params.user || session?.user.id;
@@ -56,6 +66,15 @@ export default function ReviewsScreen() {
         : 'passenger';
   const [summary, setSummary] = useState<Summary | null>(null);
   const [reviews, setReviews] = useState<Review[] | null>(null);
+  const [driver, setDriver] = useState<DriverInfo | null>(null);
+
+  // Desde un viaje, el pasajero ve la foto y la moto de su conductor.
+  useEffect(() => {
+    if (!params.ride) return;
+    void supabase.rpc('get_ride_driver', { p_ride_id: params.ride }).then(({ data }) => {
+      if (data?.[0]) setDriver(data[0] as DriverInfo);
+    });
+  }, [params.ride]);
 
   useEffect(() => {
     if (!userId) return;
@@ -70,7 +89,9 @@ export default function ReviewsScreen() {
 
   const title = own
     ? 'Mis calificaciones'
-    : `Calificaciones${summary?.full_name ? ` de ${summary.full_name}` : ''}`;
+    : params.ride
+      ? 'Tu conductor'
+      : `Calificaciones${summary?.full_name ? ` de ${summary.full_name}` : ''}`;
   const count = summary?.rating_count ?? 0;
   const avg = Number(summary?.rating_avg ?? 0);
 
@@ -80,6 +101,39 @@ export default function ReviewsScreen() {
         <ActivityIndicator color="#8E8E93" className="mt-8" />
       ) : (
         <>
+          {driver ? (
+            <View className="items-center gap-2 pb-2">
+              <View className="h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line bg-surface">
+                {driver.avatar_url ? (
+                  <Image
+                    source={{ uri: driver.avatar_url }}
+                    style={{ width: '100%', height: '100%' }}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <Ionicons name="person" size={56} color="#525252" />
+                )}
+              </View>
+              <Text className="text-[22px] font-semibold text-white">{driver.full_name}</Text>
+              <Text className="text-[14px] text-secondary">
+                {[driver.motorcycle_brand, driver.motorcycle_model, driver.motorcycle_color]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Text>
+              {driver.motorcycle_plate ? (
+                <View className="items-center">
+                  <Text className="mb-1 text-[11px] font-semibold tracking-widest text-secondary">
+                    PLACA
+                  </Text>
+                  <View className="rounded-lg border border-pill-line px-2.5 py-1">
+                    <Text className="text-[15px] font-bold tracking-widest text-white">
+                      {driver.motorcycle_plate}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
           <Card className="items-center gap-2 p-6">
             <Text className="text-[13px] text-secondary">
               {role === 'driver' ? 'Como conductor' : 'Como pasajero'}
