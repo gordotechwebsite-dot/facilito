@@ -1,16 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  ScrollView,
-  Pressable,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatCOP, PAYMENT_METHOD_LABELS } from '@facilito/shared';
@@ -43,7 +34,6 @@ interface RidePassenger {
 export default function DriverRideScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const { driver, refresh } = useSession();
   const { ride } = useRide(id);
   const unreadChat = useUnreadChat(id, ride?.driver_id ?? undefined);
@@ -190,7 +180,7 @@ export default function DriverRideScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <View style={{ height: Math.round(height * 0.5) }}>
+      <View className="flex-1">
         <DarkMap
           center={position ?? pickup}
           route={routeCoords.length > 1 ? { coordinates: routeCoords, variant: 'active' } : null}
@@ -204,9 +194,7 @@ export default function DriverRideScreen() {
         </View>
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
-      >
+      <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
         <Card>
           <View className="px-4 py-4">
             <Text className="text-center text-[22px] font-semibold text-white">{step.title}</Text>
@@ -300,7 +288,7 @@ export default function DriverRideScreen() {
             <PrimaryButton title="Cancelar viaje" variant="danger" onPress={cancel} />
           ) : null}
         </Card>
-      </ScrollView>
+      </View>
       <NavAppPickerModal
         visible={picker !== null}
         value={driver?.nav_app}
