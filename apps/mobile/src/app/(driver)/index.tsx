@@ -1,14 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Ride } from '@facilito/shared';
 
+import { OnlineButton } from '@/components/driver/online-button';
 import { DarkMap } from '@/components/map/dark-map';
 import { IncomingRideCard } from '@/components/ride/incoming-ride-card';
 import { FloatingButton } from '@/components/ui/buttons';
-import { Card } from '@/components/ui/card';
 import { errorMessage } from '@/lib/format';
 import { haversineKm } from '@/lib/geo';
 import { useSession } from '@/lib/session';
@@ -20,7 +20,6 @@ import { useInterval } from '@/lib/use-interval';
 
 export default function DriverDashboard() {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const { session, driver, refresh } = useSession();
   const { location, permissionDenied } = useCurrentLocation();
   const [toggling, setToggling] = useState(false);
@@ -141,64 +140,63 @@ export default function DriverDashboard() {
       ? haversineKm(position, { latitude: incoming.origin_lat, longitude: incoming.origin_lng })
       : null;
 
+  const confirmDisconnect = () =>
+    Alert.alert('¿Desconectarte?', 'Dejarás de recibir solicitudes de viaje.', [
+      { text: 'Seguir conectado', style: 'cancel' },
+      { text: 'Desconectarme', style: 'destructive', onPress: () => void toggle(false) },
+    ]);
+
   return (
     <View className="flex-1 bg-canvas">
-      <View style={{ height: Math.round(height * 0.5) }}>
-        <DarkMap
-          center={position ?? { latitude: 5.5353, longitude: -73.3678 }}
-          userLocation={position}
-          pickup={
-            incoming ? { latitude: incoming.origin_lat, longitude: incoming.origin_lng } : null
-          }
-          bottomInset={40}
-        />
-        <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
-          <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
-        </View>
+      <DarkMap
+        center={position ?? { latitude: 5.5353, longitude: -73.3678 }}
+        userLocation={position}
+        pickup={incoming ? { latitude: incoming.origin_lat, longitude: incoming.origin_lng } : null}
+        bottomInset={incoming ? 320 : 260}
+      />
+      <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
+        <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
+      <View
+        className="absolute inset-x-0 bottom-0 items-center px-3"
+        style={{ paddingBottom: insets.bottom + 12 }}
+        pointerEvents="box-none"
       >
         {incoming ? (
-          <IncomingRideCard
-            key={incoming.id}
-            ride={incoming}
-            pickupKm={pickupKm}
-            accepting={accepting}
-            onAccept={accept}
-            onReject={reject}
-          />
-        ) : null}
-
-        <Card>
-          <View className="flex-row items-center justify-between p-4">
-            <View>
-              <Text className="text-[20px] font-semibold text-white">
-                {online ? 'Conectado' : 'Desconectado'}
-              </Text>
-              <Text className="text-[13px] text-secondary">
-                {online ? 'Recibiendo solicitudes cercanas' : 'Conéctate para recibir viajes'}
-              </Text>
-            </View>
-            <Switch
-              value={online}
-              disabled={toggling || (!online && noCredit)}
-              onValueChange={(v) => void toggle(v)}
-              trackColor={{ false: '#2E2E2E', true: '#D4B886' }}
-              thumbColor="#FFFFFF"
-              ios_backgroundColor="#2E2E2E"
+          <View className="w-full">
+            <IncomingRideCard
+              key={incoming.id}
+              ride={incoming}
+              pickupKm={pickupKm}
+              accepting={accepting}
+              onAccept={accept}
+              onReject={reject}
             />
           </View>
-          {noCredit ? (
-            <View className="mx-4 mb-4 rounded-xl border border-danger/40 bg-black p-3">
-              <Text className="text-[14px] font-medium text-danger">
-                Sin créditos: recarga desde tu perfil (≡) para poder conectarte.
+        ) : (
+          <>
+            <OnlineButton
+              online={online}
+              loading={toggling}
+              disabled={!online && noCredit}
+              onPress={() => (online ? confirmDisconnect() : void toggle(true))}
+            />
+            <View className="items-center rounded-2xl border border-floating-line bg-floating/95 px-5 py-3">
+              <Text className="text-[17px] font-semibold text-white">
+                {online ? 'Estás conectado' : 'Estás desconectado'}
+              </Text>
+              <Text className="mt-0.5 text-center text-[13px] text-secondary">
+                {noCredit && !online
+                  ? 'Sin créditos: recarga desde tu perfil (≡) para conectarte.'
+                  : online
+                    ? 'Buscando solicitudes cercanas'
+                    : 'Toca CONECTAR para recibir viajes'}
               </Text>
             </View>
-          ) : null}
-        </Card>
-      </ScrollView>
+          </>
+        )}
+      </View>
     </View>
   );
 }
