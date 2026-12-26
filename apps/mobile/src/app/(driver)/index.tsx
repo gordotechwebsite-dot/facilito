@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatCOP, type Ride } from '@facilito/shared';
+import type { Ride } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
 import { IncomingRideCard } from '@/components/ride/incoming-ride-card';
-import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
-import { Card, Divider } from '@/components/ui/card';
+import { FloatingButton } from '@/components/ui/buttons';
+import { Card } from '@/components/ui/card';
 import { errorMessage } from '@/lib/format';
 import { haversineKm } from '@/lib/geo';
 import { useSession } from '@/lib/session';
@@ -17,8 +17,6 @@ import { supabase } from '@/lib/supabase';
 import { requestLocation, useCurrentLocation } from '@/lib/use-current-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
-
-const tabular = { fontVariant: ['tabular-nums' as const] };
 
 export default function DriverDashboard() {
   const insets = useSafeAreaInsets();
@@ -195,26 +193,10 @@ export default function DriverDashboard() {
           {noCredit ? (
             <View className="mx-4 mb-4 rounded-xl border border-danger/40 bg-black p-3">
               <Text className="text-[14px] font-medium text-danger">
-                Sin créditos: recarga para poder conectarte.
+                Sin créditos: recarga desde tu perfil (≡) para poder conectarte.
               </Text>
             </View>
           ) : null}
-          <Divider />
-          <View className="items-center gap-1 p-5">
-            <Text className="text-[13px] font-semibold uppercase tracking-wider text-secondary">
-              Saldo de créditos
-            </Text>
-            <Text className="text-[40px] font-semibold text-champagne" style={tabular}>
-              {formatCOP(balance)}
-            </Text>
-          </View>
-          <View className="px-4 pb-4">
-            <PrimaryButton
-              title="Recargar créditos"
-              variant={noCredit ? 'gold' : 'outline'}
-              onPress={() => router.push('/(driver)/topup')}
-            />
-          </View>
         </Card>
       </ScrollView>
     </View>
