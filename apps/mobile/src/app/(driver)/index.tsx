@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { OnlineButton } from '@/components/driver/online-button';
 import { DarkMap } from '@/components/map/dark-map';
 import { IncomingRideCard } from '@/components/ride/incoming-ride-card';
 import { FloatingButton } from '@/components/ui/buttons';
+import { dismissRide, driverHome, isRideDismissed } from '@/lib/driver-requests';
 import { errorMessage } from '@/lib/format';
 import { haversineKm } from '@/lib/geo';
 import { useSession } from '@/lib/session';
@@ -25,7 +26,6 @@ export default function DriverDashboard() {
   const [toggling, setToggling] = useState(false);
   const [incoming, setIncoming] = useState<Ride | null>(null);
   const [accepting, setAccepting] = useState(false);
-  const dismissed = useRef(new Set<string>());
 
   const online = Boolean(driver?.is_online);
   const balance = Number(driver?.credit_balance ?? 0);
@@ -54,11 +54,22 @@ export default function DriverDashboard() {
       .eq('status', 'searching')
       .order('created_at', { ascending: true })
       .limit(10);
-    const next = (data ?? []).find((r) => !dismissed.current.has(r.id));
+    const next = (data ?? []).find((r) => !isRideDismissed(r.id));
     if (next) setIncoming(next);
   }, [online, incoming]);
 
   useInterval(() => void pollRequests(), 6_000, online);
+
+  // Mientras el inicio está en pantalla, la solicitud se muestra aquí; al volver se busca de inmediato.
+  useFocusEffect(
+    useCallback(() => {
+      driverHome.focused = true;
+      void pollRequests();
+      return () => {
+        driverHome.focused = false;
+      };
+    }, [pollRequests]),
+  );
 
   // Timbre repetido mientras la solicitud está en pantalla y el conductor sigue conectado.
   const incomingId = incoming?.id;
@@ -116,7 +127,7 @@ export default function DriverDashboard() {
 
   const reject = useCallback(() => {
     setIncoming((current) => {
-      if (current) dismissed.current.add(current.id);
+      if (current) dismissRide(current.id);
       return null;
     });
   }, []);
@@ -127,7 +138,7 @@ export default function DriverDashboard() {
     const { error } = await supabase.rpc('accept_ride', { p_ride_id: incoming.id });
     setAccepting(false);
     if (error) {
-      dismissed.current.add(incoming.id);
+      dismissRide(incoming.id);
       setIncoming(null);
       Alert.alert('No se pudo aceptar', error.message);
       return;
