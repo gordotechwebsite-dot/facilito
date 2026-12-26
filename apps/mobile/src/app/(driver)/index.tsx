@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import { Card, Divider } from '@/components/ui/card';
 import { errorMessage } from '@/lib/format';
 import { haversineKm } from '@/lib/geo';
 import { useSession } from '@/lib/session';
+import { playSound, stopSound } from '@/lib/sounds';
 import { supabase } from '@/lib/supabase';
 import { requestLocation, useCurrentLocation } from '@/lib/use-current-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
@@ -62,25 +63,31 @@ export default function DriverDashboard() {
 
   useInterval(() => void pollRequests(), 6_000, online);
 
+  // Timbre repetido mientras la solicitud está en pantalla y el conductor sigue conectado.
+  const incomingId = incoming?.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!incomingId || !online) return;
+      void playSound('request', { loop: true });
+      return () => stopSound('request');
+    }, [incomingId, online]),
+  );
+
+  // Sin filtro de ciudad: RLS solo entrega las solicitudes de su ciudad o cercanas a su ubicación.
   useEffect(() => {
-    if (!online || !driver?.city_id) return;
+    if (!online) return;
     const channel = supabase
-      .channel(`requests-${driver.city_id}`)
+      .channel('ride-requests')
       .on(
         'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'rides',
-          filter: `city_id=eq.${driver.city_id}`,
-        },
+        { event: 'INSERT', schema: 'public', table: 'rides', filter: 'status=eq.searching' },
         () => void pollRequests(),
       )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [online, driver?.city_id, pollRequests]);
+  }, [online, pollRequests]);
 
   const toggle = async (next: boolean) => {
     if (next && noCredit) {
@@ -101,6 +108,7 @@ export default function DriverDashboard() {
         });
       const { error } = await supabase.rpc('set_driver_online', { p_online: next });
       if (error) throw error;
+      if (next) void playSound('online');
       await refresh();
     } catch (e) {
       Alert.alert('No se pudo cambiar tu estado', errorMessage(e));

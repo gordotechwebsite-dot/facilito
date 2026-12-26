@@ -107,6 +107,28 @@ const REGION_LABEL = 'Boyacá, Colombia';
 
 /** Radio de prioridad: primero lo cercano, sin bloquear municipios vecinos. */
 const BIAS_RADIUS_M = 20000;
+/** Medio lado (en grados, ~7 km) del recuadro de la ciudad del usuario, que se busca primero. */
+const CITY_BOX_DEG = 0.065;
+const MAX_SUGGESTIONS = 8;
+
+type Rectangle = typeof SERVICE_REGION;
+
+function insideRegion(p: LatLng) {
+  const { low, high } = SERVICE_REGION;
+  return (
+    p.latitude >= low.latitude &&
+    p.latitude <= high.latitude &&
+    p.longitude >= low.longitude &&
+    p.longitude <= high.longitude
+  );
+}
+
+function cityBox(p: LatLng): Rectangle {
+  return {
+    low: { latitude: p.latitude - CITY_BOX_DEG, longitude: p.longitude - CITY_BOX_DEG },
+    high: { latitude: p.latitude + CITY_BOX_DEG, longitude: p.longitude + CITY_BOX_DEG },
+  };
+}
 /** Más lejos que esto no hay cobertura: se descarta (p. ej. otra ciudad del país con la misma dirección). */
 const MAX_RESULT_KM = 100;
 
@@ -129,7 +151,9 @@ async function googleAutocomplete(
   input: string,
   near: LatLng,
   sessionToken?: string,
+  restriction?: Rectangle,
 ): Promise<PlaceSuggestion[] | null> {
+  const point = { latitude: near.latitude, longitude: near.longitude };
   const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
     method: 'POST',
     headers: googleHeaders(),
@@ -138,8 +162,10 @@ async function googleAutocomplete(
       languageCode: 'es',
       regionCode: 'co',
       includedRegionCodes: ['co'],
-      locationBias: { circle: { center: near, radius: BIAS_RADIUS_M } },
-      origin: near,
+      ...(restriction
+        ? { locationRestriction: { rectangle: restriction } }
+        : { locationBias: { circle: { center: point, radius: BIAS_RADIUS_M } } }),
+      origin: point,
       ...(sessionToken ? { sessionToken } : {}),
     }),
   });
@@ -166,6 +192,36 @@ async function googleAutocomplete(
 }
 
 /**
+ * Con 3 letras Google responde ciudades de todo el país, así que dentro de la zona se busca
+ * restringido: primero la ciudad del usuario y luego toda la zona de servicio.
+ */
+async function searchGoogle(
+  input: string,
+  near: LatLng,
+  sessionToken?: string,
+): Promise<PlaceSuggestion[] | null> {
+  if (!insideRegion(near)) {
+    const list = await googleAutocomplete(input, near, sessionToken);
+    return list && rankByProximity(list);
+  }
+  const [city, region] = await Promise.all([
+    googleAutocomplete(input, near, sessionToken, cityBox(near)),
+    googleAutocomplete(input, near, sessionToken, SERVICE_REGION),
+  ]);
+  if (city === null && region === null) return null;
+  const seen = new Set<string>();
+  return [...(city ?? []), ...(region ?? [])]
+    .filter((p) => {
+      const key = `${p.title}|${p.subtitle}`.toLowerCase();
+      if (seen.has(p.id) || seen.has(key)) return false;
+      seen.add(p.id);
+      seen.add(key);
+      return true;
+    })
+    .slice(0, MAX_SUGGESTIONS);
+}
+
+/**
  * Sugerencias de direcciones y lugares (Google Places API New o geocodificador local).
  * Normaliza la nomenclatura colombiana y, si no hay resultados, reintenta sin la placa.
  */
@@ -181,10 +237,9 @@ export async function searchPlaces(
   if (GOOGLE_KEY) {
     try {
       for (const input of [text, ...normalized.fallbacks]) {
-        const list = await googleAutocomplete(input, near, sessionToken);
+        const list = await searchGoogle(input, near, sessionToken);
         if (list === null) break;
-        const ranked = rankByProximity(list);
-        if (ranked.length > 0) return ranked;
+        if (list.length > 0) return list;
       }
     } catch {
       // Se usa el geocodificador local.
