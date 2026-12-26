@@ -289,16 +289,18 @@ export default function PassengerRideScreen() {
           </Card>
         ) : null}
 
-        <Card className="flex-row items-center justify-between gap-4 p-4">
-          {payKey && status === 'in_progress' ? (
-            <View className="flex-1">
-              <PaymentKey label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
-            </View>
-          ) : null}
-          <Text className="flex-1 text-right text-[24px] font-semibold text-white" style={tabular}>
-            {formatCOP(Number(ride.estimated_fare))}
-          </Text>
-        </Card>
+        {/* El precio solo se muestra al pedir; al aceptar se oculta y reaparece al final. */}
+        {status === 'searching' ? (
+          <Card className="flex-row items-center justify-end p-4">
+            <Text className="text-right text-[24px] font-semibold text-white" style={tabular}>
+              {formatCOP(Number(ride.estimated_fare))}
+            </Text>
+          </Card>
+        ) : payKey && status === 'in_progress' ? (
+          <Card className="p-4">
+            <PaymentKey label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
+          </Card>
+        ) : null}
 
         {status !== 'in_progress' ? (
           <PrimaryButton title="Cancelar viaje" variant="danger" onPress={cancel} />
