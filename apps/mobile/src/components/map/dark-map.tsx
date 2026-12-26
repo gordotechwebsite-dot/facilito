@@ -38,6 +38,8 @@ export function DarkMap({
     const points = [...(route?.coordinates ?? []), pickup, destination, moto].filter(
       (p): p is NonNullable<typeof p> => Boolean(p),
     );
+    // Un punto suelto (p. ej. la recogida de una solicitud) puede quedar fuera del zoom de calle.
+    if (points.length === 1 && userLocation) points.push(userLocation);
     if (points.length >= 2) {
       const lat = points.reduce((sum, p) => sum + p.latitude, 0) / points.length;
       const lng = points.reduce((sum, p) => sum + p.longitude, 0) / points.length;
