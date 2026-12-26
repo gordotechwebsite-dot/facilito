@@ -101,6 +101,7 @@ export type Database = {
           motorcycle_photo_url: string | null;
           motorcycle_plate: string | null;
           motorcycle_year: number | null;
+          nav_app: string | null;
           nequi_phone: string | null;
           property_card_url: string | null;
           reference1_name: string | null;
@@ -144,6 +145,7 @@ export type Database = {
           motorcycle_photo_url?: string | null;
           motorcycle_plate?: string | null;
           motorcycle_year?: number | null;
+          nav_app?: string | null;
           nequi_phone?: string | null;
           property_card_url?: string | null;
           reference1_name?: string | null;
@@ -186,6 +188,7 @@ export type Database = {
           motorcycle_photo_url?: string | null;
           motorcycle_plate?: string | null;
           motorcycle_year?: number | null;
+          nav_app?: string | null;
           nequi_phone?: string | null;
           property_card_url?: string | null;
           reference1_name?: string | null;

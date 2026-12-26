@@ -26,7 +26,7 @@ const ITEMS: { icon: IconName; label: string; href: Parameters<typeof router.pus
   { icon: 'chatbubble-ellipses-outline', label: 'Soporte', href: '/account/support' },
   { icon: 'person-outline', label: 'Información personal', href: '/account/personal' },
   { icon: 'lock-closed-outline', label: 'Seguridad y privacidad', href: '/account/security' },
-  { icon: 'options-outline', label: 'Preferencias', href: '/account/preferences' },
+  { icon: 'navigate-outline', label: 'App de navegación', href: '/account/preferences' },
 ];
 
 export default function AccountScreen() {
@@ -211,7 +211,7 @@ export default function AccountScreen() {
           ) : null}
 
           <Card>
-            {ITEMS.map((item, i) => (
+            {ITEMS.filter((item) => driver || item.href !== '/account/preferences').map((item, i) => (
               <View key={item.label}>
                 {i > 0 ? <Divider /> : null}
                 <Pressable
