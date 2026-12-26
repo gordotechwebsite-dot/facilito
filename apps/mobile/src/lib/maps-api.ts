@@ -62,6 +62,8 @@ async function computeGoogleRoute(
       origin: toWaypoint(origin),
       destination: toWaypoint(destination),
       travelMode,
+      // Con tráfico en tiempo real, como el tiempo que muestra la app de Google Maps.
+      routingPreference: 'TRAFFIC_AWARE',
       languageCode: 'es-419',
       regionCode: 'CO',
     }),
