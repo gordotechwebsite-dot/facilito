@@ -253,7 +253,13 @@ export default function PassengerRideScreen() {
       <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
         <Card>
           <View className="items-center px-4 py-4">
-            <Text className="text-center text-[22px] font-semibold text-white" style={tabular}>
+            <Text
+              className="text-center text-[19px] font-semibold text-white"
+              style={tabular}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               {title}
             </Text>
             <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
