@@ -2,6 +2,8 @@
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
+  // Tema oscuro fijo; con 'media' NativeWind falla en web al aplicar userInterfaceStyle.
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
