@@ -210,6 +210,7 @@ export default function PassengerHome() {
                   {
                     coordinate: pickup.coordinate,
                     label: 'Recogida',
+                    icon: 'pickup' as const,
                     onPress: () => router.push('/(passenger)/search?target=pickup'),
                   },
                 ]
@@ -219,6 +220,7 @@ export default function PassengerHome() {
                   {
                     coordinate: destination.coordinate,
                     label: 'Destino',
+                    icon: 'destination' as const,
                     onPress: () => router.push('/(passenger)/search?target=destination'),
                   },
                 ]

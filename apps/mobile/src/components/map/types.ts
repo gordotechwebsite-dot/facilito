@@ -1,8 +1,12 @@
 import type { LatLng } from '@/lib/geo';
 
+export type MapPillIcon = 'pickup' | 'destination';
+
 export interface MapPillLabel {
   coordinate: LatLng;
   label: string;
+  /** Muestra un ícono en lugar del texto. */
+  icon?: MapPillIcon;
   onPress?: () => void;
 }
 
