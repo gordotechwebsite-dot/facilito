@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -63,13 +63,15 @@ export default function DriverDashboard() {
 
   useInterval(() => void pollRequests(), 6_000, online);
 
-  // Timbre repetido mientras la solicitud está en pantalla.
+  // Timbre repetido mientras la solicitud está en pantalla y el conductor sigue conectado.
   const incomingId = incoming?.id;
-  useEffect(() => {
-    if (!incomingId) return;
-    void playSound('request', { loop: true });
-    return () => stopSound('request');
-  }, [incomingId]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!incomingId || !online) return;
+      void playSound('request', { loop: true });
+      return () => stopSound('request');
+    }, [incomingId, online]),
+  );
 
   useEffect(() => {
     if (!online || !driver?.city_id) return;
