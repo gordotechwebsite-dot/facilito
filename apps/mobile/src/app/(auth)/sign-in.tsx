@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { phoneSchema } from '@facilito/shared';
@@ -9,12 +9,16 @@ import { Segmented } from '@/components/ui/segmented';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { errorMessage } from '@/lib/format';
+import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
 type Method = 'phone' | 'email';
 
-// Cuenta de pasajero de supabase/seed.sql; el botón solo existe en desarrollo (Expo Go).
-const DEMO_ACCOUNT = { email: 'pasajero@facilito.test', password: 'Facilito123!' };
+// Cuentas de supabase/seed.sql; los botones solo existen en desarrollo (Expo Go).
+const DEMO_ACCOUNTS = {
+  passenger: { email: 'pasajero@facilito.test', password: 'Facilito123!' },
+  driver: { email: 'conductor@facilito.test', password: 'Facilito123!' },
+} as const;
 
 export default function SignInScreen() {
   const [method, setMethod] = useState<Method>('phone');
@@ -26,8 +30,16 @@ export default function SignInScreen() {
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState<keyof typeof DEMO_ACCOUNTS | null>(null);
+  const { profile } = useSession();
 
   const done = () => router.replace('/');
+
+  // Se espera a que la sesión tenga el perfil con el modo elegido; si no, el inicio
+  // redirige con el modo anterior.
+  useEffect(() => {
+    if (demoMode && profile?.active_mode === demoMode) router.replace('/');
+  }, [demoMode, profile?.active_mode]);
 
   const run = async (fn: () => Promise<void>) => {
     setError(null);
@@ -72,11 +84,20 @@ export default function SignInScreen() {
       done();
     });
 
-  const demoSignIn = () =>
+  const demoSignIn = (mode: keyof typeof DEMO_ACCOUNTS) =>
     run(async () => {
-      const { error: e } = await supabase.auth.signInWithPassword(DEMO_ACCOUNT);
+      const { data, error: e } = await supabase.auth.signInWithPassword(DEMO_ACCOUNTS[mode]);
       if (e) throw e;
-      done();
+      const { error: modeError } = await supabase
+        .from('profiles')
+        .update({ active_mode: mode })
+        .eq('id', data.user.id);
+      if (modeError) throw modeError;
+      // Entrar de nuevo para que la sesión cargue el perfil ya con el modo elegido.
+      await supabase.auth.signOut({ scope: 'local' });
+      const { error: again } = await supabase.auth.signInWithPassword(DEMO_ACCOUNTS[mode]);
+      if (again) throw again;
+      setDemoMode(mode);
     });
 
   return (
@@ -181,13 +202,22 @@ export default function SignInScreen() {
       )}
 
       {__DEV__ ? (
-        <PrimaryButton
-          title="Prueba"
-          variant="gold"
-          className="mt-3"
-          loading={loading}
-          onPress={demoSignIn}
-        />
+        <View className="mt-3 flex-row gap-3">
+          <PrimaryButton
+            title="Prueba pasajero"
+            variant="gold"
+            className="flex-1"
+            loading={loading}
+            onPress={() => demoSignIn('passenger')}
+          />
+          <PrimaryButton
+            title="Prueba conductor"
+            variant="gold"
+            className="flex-1"
+            loading={loading}
+            onPress={() => demoSignIn('driver')}
+          />
+        </View>
       ) : null}
 
       <Text className="mt-4 text-center text-[12px] text-secondary">
