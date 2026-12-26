@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
 
 import { AccountScreen } from '@/components/account-screen';
 import { Card, Divider } from '@/components/ui/card';
@@ -67,6 +67,9 @@ export default function ReviewsScreen() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [driver, setDriver] = useState<DriverInfo | null>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const photoSize = Math.min(width - 48, 360);
 
   // Desde un viaje, el pasajero ve la foto y la moto de su conductor.
   useEffect(() => {
@@ -103,7 +106,13 @@ export default function ReviewsScreen() {
         <>
           {driver ? (
             <View className="items-center gap-2 pb-2">
-              <View className="h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line bg-surface">
+              <Pressable
+                disabled={!driver.avatar_url}
+                onPress={() => setPhotoOpen(true)}
+                accessibilityRole="imagebutton"
+                accessibilityLabel="Ver foto del conductor"
+                className="h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line bg-surface active:opacity-80"
+              >
                 {driver.avatar_url ? (
                   <Image
                     source={{ uri: driver.avatar_url }}
@@ -113,7 +122,44 @@ export default function ReviewsScreen() {
                 ) : (
                   <Ionicons name="person" size={56} color="#525252" />
                 )}
-              </View>
+              </Pressable>
+              <Modal
+                visible={photoOpen && Boolean(driver.avatar_url)}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setPhotoOpen(false)}
+              >
+                <Pressable
+                  accessibilityLabel="Cerrar foto"
+                  onPress={() => setPhotoOpen(false)}
+                  className="flex-1 items-center justify-center bg-black/80"
+                >
+                  <View
+                    className="overflow-hidden rounded-3xl border border-line bg-surface"
+                    style={{ width: photoSize, height: photoSize }}
+                  >
+                    {driver.avatar_url ? (
+                      <Image
+                        source={{ uri: driver.avatar_url }}
+                        style={{ width: '100%', height: '100%' }}
+                        contentFit="cover"
+                      />
+                    ) : null}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Cerrar foto"
+                      onPress={() => setPhotoOpen(false)}
+                      hitSlop={12}
+                      className="absolute right-3 top-3 h-9 w-9 items-center justify-center rounded-full bg-black/70"
+                    >
+                      <Ionicons name="close" size={20} color="#FFFFFF" />
+                    </Pressable>
+                  </View>
+                  <Text className="mt-3 text-[15px] font-semibold text-white">
+                    {driver.full_name}
+                  </Text>
+                </Pressable>
+              </Modal>
               <Text className="text-[22px] font-semibold text-white">{driver.full_name}</Text>
               <Text className="text-[14px] text-secondary">
                 {[driver.motorcycle_brand, driver.motorcycle_model, driver.motorcycle_color]
