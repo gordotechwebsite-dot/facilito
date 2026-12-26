@@ -8,7 +8,7 @@ import { errorMessage } from '@/lib/format';
 import { NAV_APPS, saveNavApp, type NavApp, type NavAppInfo } from '@/lib/navigation-apps';
 import { useSession } from '@/lib/session';
 
-/** Logo oficial de la app sobre fondo blanco. */
+/** Logo oficial de la app, con fondo transparente. */
 export function NavAppLogo({ app, height = app.height }: { app: NavAppInfo; height?: number }) {
   return (
     <Image
@@ -20,7 +20,7 @@ export function NavAppLogo({ app, height = app.height }: { app: NavAppInfo; heig
   );
 }
 
-/** Botón blanco con el logo de la app del conductor. */
+/** Botón con el logo de la app del conductor. */
 export function NavAppButton({
   app,
   label,
@@ -35,10 +35,10 @@ export function NavAppButton({
       accessibilityRole="button"
       accessibilityLabel={`${label} con ${app.label}`}
       onPress={onPress}
-      className="h-14 flex-row items-center justify-center gap-3 rounded-2xl bg-white active:opacity-80"
+      className="h-14 flex-row items-center justify-center gap-3 rounded-2xl border border-floating-line bg-floating active:opacity-80"
     >
       <NavAppLogo app={app} />
-      <Text className="text-[17px] font-semibold text-black">{label}</Text>
+      <Text className="text-[17px] font-semibold text-white">{label}</Text>
     </Pressable>
   );
 }
@@ -80,8 +80,8 @@ export function NavAppOptions({
             accessibilityState={{ checked: value === app.value }}
             className="flex-row items-center gap-4 px-4 py-3 active:opacity-60"
           >
-            <View className="h-12 w-32 items-center justify-center rounded-xl bg-white">
-              <NavAppLogo app={app} height={app.height * 1.2} />
+            <View className="h-12 w-12 items-center justify-center">
+              <NavAppLogo app={app} height={36} />
             </View>
             <Text className="flex-1 text-[16px] font-medium text-white">{app.label}</Text>
             {saving === app.value ? (

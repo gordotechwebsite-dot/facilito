@@ -11,7 +11,7 @@ export interface NavAppInfo {
   logo: ImageSourcePropType;
   /** Ancho / alto del logo. */
   aspect: number;
-  /** Alto del logo dentro de un botón: los íconos cuadrados van más grandes que el logotipo. */
+  /** Alto del logo dentro de un botón. */
   height: number;
 }
 
@@ -36,8 +36,8 @@ export const NAV_APPS: NavAppInfo[] = (
       value: 'apple',
       label: 'Apple Maps',
       logo: require('@/assets/images/nav/apple-maps.png'),
-      aspect: 313 / 96,
-      height: 22,
+      aspect: 78 / 96,
+      height: 28,
     },
   ] satisfies NavAppInfo[]
 ).filter((app) => app.value !== 'apple' || Platform.OS === 'ios');
