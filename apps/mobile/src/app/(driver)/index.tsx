@@ -73,25 +73,21 @@ export default function DriverDashboard() {
     }, [incomingId, online]),
   );
 
+  // Sin filtro de ciudad: RLS solo entrega las solicitudes de su ciudad o cercanas a su ubicación.
   useEffect(() => {
-    if (!online || !driver?.city_id) return;
+    if (!online) return;
     const channel = supabase
-      .channel(`requests-${driver.city_id}`)
+      .channel('ride-requests')
       .on(
         'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'rides',
-          filter: `city_id=eq.${driver.city_id}`,
-        },
+        { event: 'INSERT', schema: 'public', table: 'rides', filter: 'status=eq.searching' },
         () => void pollRequests(),
       )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [online, driver?.city_id, pollRequests]);
+  }, [online, pollRequests]);
 
   const toggle = async (next: boolean) => {
     if (next && noCredit) {
