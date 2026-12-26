@@ -156,7 +156,7 @@ export const FARE_ROUNDING_STEP = 100;
 /** Velocidad urbana promedio en moto para estimar tiempos de llegada. */
 export const MOTO_AVG_SPEED_KMH = 25;
 /** Segundos que tiene un conductor para aceptar una solicitud entrante. */
-export const INCOMING_RIDE_TIMEOUT_S = 20;
+export const INCOMING_RIDE_TIMEOUT_S = 30;
 
 /**
  * Cuentas de la empresa para que los conductores recarguen créditos.
