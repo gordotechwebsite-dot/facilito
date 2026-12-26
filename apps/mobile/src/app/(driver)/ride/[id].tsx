@@ -192,31 +192,29 @@ export default function DriverRideScreen() {
       </View>
 
       <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
-        <Card>
-          <View className="px-4 py-4">
-            <Text className="text-center text-[22px] font-semibold text-white">{step.title}</Text>
-            <View className="mt-2 flex-row items-center gap-3">
-              <Text className="flex-1 text-[14px] text-secondary" numberOfLines={2}>
-                {step.place}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  navApp ? `Navegar con ${navApp.label}` : 'Elegir app de navegación'
-                }
-                onPress={navigate}
-                hitSlop={10}
-                className="h-12 w-12 items-center justify-center active:opacity-60"
-              >
-                {navApp ? (
-                  <NavAppLogo app={navApp} height={40} />
-                ) : (
-                  <Ionicons name="navigate-circle-outline" size={40} color="#FFFFFF" />
-                )}
-              </Pressable>
-            </View>
+        <View className="px-2 pt-1">
+          <Text className="text-[22px] font-semibold text-white">{step.title}</Text>
+          <View className="mt-2 flex-row items-center gap-3">
+            <Text className="flex-1 text-[14px] text-secondary" numberOfLines={2}>
+              {step.place}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                navApp ? `Navegar con ${navApp.label}` : 'Elegir app de navegación'
+              }
+              onPress={navigate}
+              hitSlop={10}
+              className="h-12 w-12 items-center justify-center active:opacity-60"
+            >
+              {navApp ? (
+                <NavAppLogo app={navApp} height={40} />
+              ) : (
+                <Ionicons name="navigate-circle-outline" size={40} color="#FFFFFF" />
+              )}
+            </Pressable>
           </View>
-        </Card>
+        </View>
 
         <Card className="gap-4 p-4">
           <View className="flex-row items-center gap-3">
