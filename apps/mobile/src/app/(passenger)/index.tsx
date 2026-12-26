@@ -351,9 +351,7 @@ export default function PassengerHome() {
                 <Text className="mb-3 text-[14px] text-danger">{quoteError}</Text>
               ) : null}
               <PrimaryButton
-                title={
-                  fare !== null ? `Confirmar Facilito · ${formatCOP(fare)}` : 'Calculando tarifa…'
-                }
+                title={fare !== null ? 'Confirmar Facilito' : 'Calculando tarifa…'}
                 disabled={fare === null || Boolean(quoteError)}
                 loading={requesting}
                 onPress={request}
