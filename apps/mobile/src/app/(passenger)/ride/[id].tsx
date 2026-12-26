@@ -228,7 +228,7 @@ export default function PassengerRideScreen() {
           <Pressable
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel="Editar destino"
+            accessibilityLabel={`Editar destino: ${destAddress ?? destTitle}`}
             onPress={() => router.push('/(passenger)/search?target=reroute')}
             className="flex-row items-center justify-between px-4 py-3.5 active:opacity-60"
           >
