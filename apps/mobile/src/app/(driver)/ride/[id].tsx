@@ -8,7 +8,7 @@ import { formatCOP, PAYMENT_METHOD_LABELS } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
 import { NavAppLogo, NavAppPickerModal } from '@/components/ride/nav-app-picker';
-import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
+import { PrimaryButton, QuickAction } from '@/components/ui/buttons';
 import { Card } from '@/components/ui/card';
 import { errorMessage, formatKm, formatRating } from '@/lib/format';
 import { type LatLng } from '@/lib/geo';
@@ -189,9 +189,6 @@ export default function DriverRideScreen() {
           moto={position}
           bottomInset={40}
         />
-        <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
-          <FloatingButton icon="navigate" label="Abrir navegación" onPress={navigate} />
-        </View>
       </View>
 
       <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
