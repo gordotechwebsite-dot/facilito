@@ -288,14 +288,6 @@ export default function PassengerRideScreen() {
                 onPress={() => driver.phone && void Linking.openURL(`tel:${driver.phone}`)}
               />
               <QuickAction
-                icon="logo-whatsapp"
-                label="WhatsApp"
-                onPress={() =>
-                  driver.phone &&
-                  void Linking.openURL(`https://wa.me/${driver.phone.replace('+', '')}`)
-                }
-              />
-              <QuickAction
                 icon="shield-checkmark-outline"
                 label="Emergencia"
                 tone="danger"

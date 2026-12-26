@@ -295,14 +295,6 @@ export default function DriverRideScreen() {
               label="Llamar"
               onPress={() => passenger?.phone && void Linking.openURL(`tel:${passenger.phone}`)}
             />
-            <QuickAction
-              icon="logo-whatsapp"
-              label="WhatsApp"
-              onPress={() =>
-                passenger?.phone &&
-                void Linking.openURL(`https://wa.me/${passenger.phone.replace('+', '')}`)
-              }
-            />
           </View>
         </Card>
 

@@ -83,7 +83,7 @@ export function FloatingButton({
   );
 }
 
-/** Acción circular pequeña (Llamar, WhatsApp, Emergencia). */
+/** Acción circular pequeña (Mensaje, Llamar, Emergencia). */
 export function QuickAction({
   icon,
   label,
