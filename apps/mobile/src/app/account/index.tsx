@@ -211,20 +211,22 @@ export default function AccountScreen() {
           ) : null}
 
           <Card>
-            {ITEMS.filter((item) => driver || item.href !== '/account/preferences').map((item, i) => (
-              <View key={item.label}>
-                {i > 0 ? <Divider /> : null}
-                <Pressable
-                  onPress={() => router.push(item.href)}
-                  accessibilityRole="button"
-                  className="flex-row items-center gap-4 px-4 py-3 active:opacity-60"
-                >
-                  <Ionicons name={item.icon} size={20} color="#FFFFFF" />
-                  <Text className="flex-1 text-[16px] font-medium text-white">{item.label}</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
-                </Pressable>
-              </View>
-            ))}
+            {ITEMS.filter((item) => driver || item.href !== '/account/preferences').map(
+              (item, i) => (
+                <View key={item.label}>
+                  {i > 0 ? <Divider /> : null}
+                  <Pressable
+                    onPress={() => router.push(item.href)}
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-4 px-4 py-3 active:opacity-60"
+                  >
+                    <Ionicons name={item.icon} size={20} color="#FFFFFF" />
+                    <Text className="flex-1 text-[16px] font-medium text-white">{item.label}</Text>
+                    <Ionicons name="chevron-forward" size={18} color="#8E8E93" />
+                  </Pressable>
+                </View>
+              ),
+            )}
           </Card>
         </View>
 

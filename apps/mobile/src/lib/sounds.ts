@@ -13,9 +13,10 @@ let modeReady: Promise<void> | null = null;
 
 // Las alertas suenan aunque el iPhone esté en silencio y bajan el volumen de la música mientras tanto.
 function prepare(name: SoundName) {
-  modeReady ??= setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'duckOthers' }).catch(
-    () => undefined,
-  );
+  modeReady ??= setAudioModeAsync({
+    playsInSilentMode: true,
+    interruptionMode: 'duckOthers',
+  }).catch(() => undefined);
   players[name] ??= createAudioPlayer(SOURCES[name]);
   return players[name];
 }
