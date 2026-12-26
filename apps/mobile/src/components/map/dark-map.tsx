@@ -8,7 +8,14 @@ import { DARK_MAP_STYLE } from '@/lib/map-style';
 import { hasGoogleMaps } from '@/lib/maps-api';
 import { requestLocation } from '@/lib/use-current-location';
 
-import { MapPill, MotoMarker, NearbyMotoMarker, RoutePin, UserLocationDot } from './markers';
+import {
+  MapIconPill,
+  MapPill,
+  MotoMarker,
+  NearbyMotoMarker,
+  RoutePin,
+  UserLocationDot,
+} from './markers';
 import type { DarkMapProps } from './types';
 
 /** ~800 m de lado: se ve la cuadra y las calles alrededor. */
@@ -131,7 +138,11 @@ export function DarkMap({
             anchor={{ x: 0.5, y: 1 }}
             onPress={pill.onPress}
           >
-            <MapPill label={pill.label} />
+            {pill.icon ? (
+              <MapIconPill icon={pill.icon} label={pill.label} />
+            ) : (
+              <MapPill label={pill.label} />
+            )}
           </Marker>
         ))}
       </MapView>

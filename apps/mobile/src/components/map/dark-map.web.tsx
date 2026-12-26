@@ -4,7 +4,14 @@ import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
 import type { LatLng } from '@/lib/geo';
 
-import { MapPill, MotoMarker, NearbyMotoMarker, RoutePin, UserLocationDot } from './markers';
+import {
+  MapIconPill,
+  MapPill,
+  MotoMarker,
+  NearbyMotoMarker,
+  RoutePin,
+  UserLocationDot,
+} from './markers';
 import type { DarkMapProps } from './types';
 
 /** Vista previa web (react-native-maps no funciona en web): lienzo oscuro con la ruta proyectada. */
@@ -117,7 +124,15 @@ export function DarkMap({
           {moto ? at(moto, <MotoMarker />) : null}
           {pills.map((pill) => (
             <View key={pill.label}>
-              {at(pill.coordinate, <MapPill label={pill.label} onPress={pill.onPress} />, true)}
+              {at(
+                pill.coordinate,
+                pill.icon ? (
+                  <MapIconPill icon={pill.icon} label={pill.label} onPress={pill.onPress} />
+                ) : (
+                  <MapPill label={pill.label} onPress={pill.onPress} />
+                ),
+                true,
+              )}
             </View>
           ))}
         </>
