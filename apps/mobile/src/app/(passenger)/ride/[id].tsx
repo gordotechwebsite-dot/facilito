@@ -45,6 +45,7 @@ export default function PassengerRideScreen() {
   const { reroute } = useTripDraft();
   const [driver, setDriver] = useState<RideDriver | null>(null);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
+  const [routeEta, setRouteEta] = useState<{ status: string; min: number } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const status = ride?.status;
@@ -104,7 +105,11 @@ export default function PassengerRideScreen() {
   useEffect(() => {
     const to = hasDriver ? target : dest;
     if (!routeFrom || !to) return;
-    getRoute(routeFrom, to).then((r) => setRouteCoords(r.coordinates));
+    const forStatus = status ?? '';
+    getRoute(routeFrom, to).then((r) => {
+      setRouteCoords(r.coordinates);
+      setRouteEta({ status: forStatus, min: r.durationMin });
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromKey, status, ride?.dest_lat]);
 
@@ -168,7 +173,13 @@ export default function PassengerRideScreen() {
     );
   }
 
-  const etaMin = moto && target ? minutesForKm(haversineKm(moto, target) * 1.3) : null;
+  // Tiempo restante según la ruta real (Google); si aún no hay ruta, una estimación en línea recta.
+  const etaMin =
+    hasDriver && routeEta?.status === status
+      ? routeEta.min
+      : moto && target
+        ? minutesForKm(haversineKm(moto, target) * 1.3)
+        : null;
   const [destTitle, destAddress] = ride.dest_address.split(' · ');
   const payKey =
     ride.payment_method === 'nequi'

@@ -15,9 +15,16 @@ export function haversineKm(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Los primeros km son de ciudad; el resto de un viaje entre municipios va por carretera. */
+const URBAN_KM = 5;
+const HIGHWAY_SPEED_KMH = 50;
+
 /** Minutos en moto para recorrer una distancia (mínimo 1). */
 export function minutesForKm(km: number): number {
-  return Math.max(1, Math.ceil((km / MOTO_AVG_SPEED_KMH) * 60));
+  const urban = Math.min(km, URBAN_KM);
+  const highway = Math.max(0, km - URBAN_KM);
+  const hours = urban / MOTO_AVG_SPEED_KMH + highway / HIGHWAY_SPEED_KMH;
+  return Math.max(1, Math.ceil(hours * 60));
 }
 
 /** Decodifica una polilínea codificada de Google. */
