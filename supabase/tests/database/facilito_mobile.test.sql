@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(24);
 
 create function pg_temp.login(p_user uuid) returns void language plpgsql as $$
 begin
@@ -57,7 +57,19 @@ select throws_ok($$select update_ride_destination((select id from rides limit 1)
 -- Cambio de destino
 select pg_temp.login(:pasajero);
 select lives_ok($$select update_ride_destination((select id from rides where passenger_id = auth.uid()),
-  5.5450, -73.3600, 'Estadio · La Independencia', 2.0, 7)$$, 'el pasajero cambia el destino');
+  5.5450, -73.3600, 'Estadio · La Independencia', 2.0, 7)$$, 'el pasajero pide cambiar el destino');
+select isnt((select dest_address from rides where passenger_id = auth.uid()), 'Estadio · La Independencia',
+  'con conductor asignado el destino no cambia hasta que el conductor acepte');
+select is((select count(*)::int from ride_destination_changes where status = 'pending'), 1,
+  'el pasajero ve la solicitud pendiente');
+select throws_ok($$select respond_destination_change((select id from ride_destination_changes where status = 'pending'), true)$$,
+  'P0002', null, 'el pasajero no puede aceptar su propia solicitud');
+select pg_temp.login(:conductor);
+select is((select new_fare >= 4500 from ride_destination_changes where status = 'pending'), true,
+  'el conductor ve la nueva tarifa propuesta');
+select lives_ok($$select respond_destination_change((select id from ride_destination_changes where status = 'pending'), true)$$,
+  'el conductor acepta el cambio de destino');
+select pg_temp.login(:pasajero);
 select is((select dest_address from rides where passenger_id = auth.uid()), 'Estadio · La Independencia',
   'el destino quedó actualizado');
 select ok((select estimated_fare from rides where passenger_id = auth.uid()) >= 4500,

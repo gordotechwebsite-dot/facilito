@@ -11,4 +11,5 @@ export type City = Tables<'cities'>;
 export type Profile = Tables<'profiles'>;
 export type DriverProfile = Tables<'driver_profiles'>;
 export type Ride = Tables<'rides'>;
+export type RideDestinationChange = Tables<'ride_destination_changes'>;
 export type WalletTransaction = Tables<'wallet_transactions'>;
