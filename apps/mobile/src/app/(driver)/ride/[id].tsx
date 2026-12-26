@@ -16,7 +16,9 @@ import { getRoute } from '@/lib/maps-api';
 import { navAppInfo, openNavigation } from '@/lib/navigation-apps';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { playSound } from '@/lib/sounds';
 import { useCurrentLocation } from '@/lib/use-current-location';
+import { useDestinationChange } from '@/lib/use-destination-change';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
@@ -50,6 +52,31 @@ export default function DriverRideScreen() {
   const pickup = ride ? { latitude: ride.origin_lat, longitude: ride.origin_lng } : null;
   const dest = ride ? { latitude: ride.dest_lat, longitude: ride.dest_lng } : null;
   const target = status === 'in_progress' ? dest : pickup;
+  const { change, reload: reloadChange } = useDestinationChange(id, true);
+  const pendingChange = change?.status === 'pending' ? change : null;
+  const [answering, setAnswering] = useState(false);
+
+  const pendingId = pendingChange?.id;
+  useEffect(() => {
+    if (pendingId) void playSound('request');
+  }, [pendingId]);
+
+  const answerChange = async (accept: boolean) => {
+    if (!pendingChange) return;
+    setAnswering(true);
+    try {
+      const { error } = await supabase.rpc('respond_destination_change', {
+        p_change_id: pendingChange.id,
+        p_accept: accept,
+      });
+      if (error) throw error;
+    } catch (e) {
+      Alert.alert('No se pudo responder', errorMessage(e));
+    } finally {
+      setAnswering(false);
+      void reloadChange();
+    }
+  };
 
   // En su primer viaje (o si su app no existe en este celular) el conductor elige con qué navegar.
   useEffect(() => {
@@ -213,6 +240,49 @@ export default function DriverRideScreen() {
             )}
           </Pressable>
         </View>
+
+        {pendingChange ? (
+          <Card className="gap-3 border-champagne p-4">
+            <Text className="text-[17px] font-semibold text-white">
+              El pasajero quiere cambiar el destino
+            </Text>
+            <View>
+              <Text className="text-[15px] text-white" numberOfLines={1}>
+                {pendingChange.dest_address.split(' · ')[0]}
+              </Text>
+              <Text className="text-[13px] text-secondary" numberOfLines={1}>
+                {pendingChange.dest_address.split(' · ')[1] ?? ''}
+              </Text>
+            </View>
+            <View className="flex-row items-center justify-between">
+              <Text className="text-[13px] text-secondary" style={tabular}>
+                Antes {formatCOP(Number(pendingChange.previous_fare))} ·{' '}
+                {formatKm(Number(pendingChange.distance_km))}
+              </Text>
+              <Text className="text-[22px] font-semibold text-champagne" style={tabular}>
+                {formatCOP(Number(pendingChange.new_fare))}
+              </Text>
+            </View>
+            <View className="flex-row gap-2">
+              <View className="flex-1">
+                <PrimaryButton
+                  title="Rechazar"
+                  variant="danger"
+                  disabled={answering}
+                  onPress={() => void answerChange(false)}
+                />
+              </View>
+              <View className="flex-1">
+                <PrimaryButton
+                  title="Aceptar"
+                  variant="gold"
+                  loading={answering}
+                  onPress={() => void answerChange(true)}
+                />
+              </View>
+            </View>
+          </Card>
+        ) : null}
 
         <Card className="gap-4 p-4">
           <View className="flex-row items-center gap-3">

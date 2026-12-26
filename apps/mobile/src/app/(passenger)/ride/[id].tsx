@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { haversineKm, minutesForKm, type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
 import { supabase } from '@/lib/supabase';
 import { tripDraft, useTripDraft } from '@/lib/trip-draft';
+import { useDestinationChange } from '@/lib/use-destination-change';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
 import { useUnreadChat } from '@/lib/use-ride-chat';
@@ -55,6 +56,26 @@ export default function PassengerRideScreen() {
       ? { latitude: driver.lat, longitude: driver.lng }
       : null;
   const target = status === 'in_progress' ? dest : pickup;
+  const { change, reload: reloadChange } = useDestinationChange(id, hasDriver);
+  const pendingChange = change?.status === 'pending' ? change : null;
+  const lastChangeStatus = useRef<string | null>(null);
+
+  // Avisa al pasajero cuando el conductor responde al cambio de destino.
+  useEffect(() => {
+    if (!change) return;
+    const key = `${change.id}:${change.status}`;
+    const previous = lastChangeStatus.current;
+    lastChangeStatus.current = key;
+    if (previous !== `${change.id}:pending`) return;
+    if (change.status === 'accepted') {
+      Alert.alert('Destino actualizado', 'Tu conductor aceptó el nuevo destino.');
+    } else if (change.status === 'rejected') {
+      Alert.alert(
+        'Cambio rechazado',
+        'Tu conductor no aceptó el cambio. El viaje sigue hacia el destino original.',
+      );
+    }
+  }, [change]);
 
   useInterval(
     () => {
@@ -95,15 +116,41 @@ export default function PassengerRideScreen() {
       setBusy(true);
       try {
         const r = await getRoute(pickup, reroute.coordinate);
-        const { error } = await supabase.rpc('update_ride_destination', {
+        const params = {
           p_ride_id: ride.id,
           p_dest_lat: reroute.coordinate.latitude,
           p_dest_lng: reroute.coordinate.longitude,
           p_dest_address: `${reroute.title} · ${reroute.address}`.slice(0, 200),
           p_distance_km: Math.round(r.distanceKm * 100) / 100,
           p_duration_min: r.durationMin,
+        };
+        if (!hasDriver) {
+          const { error } = await supabase.rpc('update_ride_destination', params);
+          if (error) throw error;
+          return;
+        }
+        const { data: quote, error: quoteError } = await supabase.rpc('estimate_fare', {
+          p_origin_lat: pickup.latitude,
+          p_origin_lng: pickup.longitude,
+          p_distance_km: params.p_distance_km,
+          p_duration_min: params.p_duration_min,
         });
+        if (quoteError) throw quoteError;
+        const newFare = Number(quote?.[0]?.estimated_fare ?? 0);
+        const confirmed = await new Promise<boolean>((resolve) =>
+          Alert.alert(
+            'Cambiar destino',
+            `Nuevo destino: ${reroute.title}\nNuevo precio: ${formatCOP(newFare)}\n\nTu conductor debe aceptar el cambio.`,
+            [
+              { text: 'Cancelar', style: 'cancel', onPress: () => resolve(false) },
+              { text: 'Enviar al conductor', onPress: () => resolve(true) },
+            ],
+          ),
+        );
+        if (!confirmed) return;
+        const { error } = await supabase.rpc('update_ride_destination', params);
         if (error) throw error;
+        await reloadChange();
       } catch (e) {
         Alert.alert('No se pudo cambiar el destino', errorMessage(e));
       } finally {
@@ -233,6 +280,32 @@ export default function PassengerRideScreen() {
           </Pressable>
         </Card>
 
+        {pendingChange ? (
+          <Card className="flex-row items-center gap-3 p-4">
+            <ActivityIndicator color="#D4B886" />
+            <View className="flex-1">
+              <Text className="text-[15px] font-semibold text-white">
+                Esperando que tu conductor acepte
+              </Text>
+              <Text className="text-[13px] text-secondary" numberOfLines={1}>
+                {pendingChange.dest_address.split(' · ')[0]} ·{' '}
+                {formatCOP(Number(pendingChange.new_fare))}
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() =>
+                void supabase
+                  .rpc('cancel_destination_change', { p_ride_id: ride.id })
+                  .then(() => reloadChange())
+              }
+            >
+              <Text className="text-[14px] font-semibold text-danger">Anular</Text>
+            </Pressable>
+          </Card>
+        ) : null}
+
         {hasDriver && driver ? (
           <Card className="gap-4 p-4">
             <View className="flex-row items-center gap-3">
@@ -261,10 +334,15 @@ export default function PassengerRideScreen() {
                   </Text>
                 </Pressable>
               </View>
-              <View className="rounded-lg border border-pill-line px-2.5 py-1">
-                <Text className="text-[15px] font-bold tracking-widest text-white">
-                  {driver.motorcycle_plate}
+              <View className="items-center">
+                <Text className="mb-1 text-center text-[11px] font-semibold tracking-widest text-secondary">
+                  PLACA
                 </Text>
+                <View className="rounded-lg border border-pill-line px-2.5 py-1">
+                  <Text className="text-[15px] font-bold tracking-widest text-white">
+                    {driver.motorcycle_plate}
+                  </Text>
+                </View>
               </View>
             </View>
             <View className="flex-row gap-2">

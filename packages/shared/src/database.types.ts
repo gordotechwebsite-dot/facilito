@@ -340,6 +340,59 @@ export type Database = {
           },
         ];
       };
+      ride_destination_changes: {
+        Row: {
+          created_at: string;
+          dest_address: string;
+          dest_lat: number;
+          dest_lng: number;
+          distance_km: number;
+          duration_min: number;
+          id: string;
+          new_fare: number;
+          previous_fare: number;
+          resolved_at: string | null;
+          ride_id: string;
+          status: Database['public']['Enums']['destination_change_status'];
+        };
+        Insert: {
+          created_at?: string;
+          dest_address?: string;
+          dest_lat?: number;
+          dest_lng?: number;
+          distance_km?: number;
+          duration_min?: number;
+          id?: string;
+          new_fare?: number;
+          previous_fare?: number;
+          resolved_at?: string | null;
+          ride_id?: string;
+          status?: Database['public']['Enums']['destination_change_status'];
+        };
+        Update: {
+          created_at?: string;
+          dest_address?: string;
+          dest_lat?: number;
+          dest_lng?: number;
+          distance_km?: number;
+          duration_min?: number;
+          id?: string;
+          new_fare?: number;
+          previous_fare?: number;
+          resolved_at?: string | null;
+          ride_id?: string;
+          status?: Database['public']['Enums']['destination_change_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ride_destination_changes_ride_id_fkey';
+            columns: ['ride_id'];
+            isOneToOne: false;
+            referencedRelation: 'rides';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       ride_messages: {
         Row: {
           body: string;
@@ -956,6 +1009,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_destination_change: {
+        Args: { p_ride_id: string };
+        Returns: undefined;
+      };
       estimate_fare: {
         Args: {
           p_distance_km: number;
@@ -1205,6 +1262,29 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'rides';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      respond_destination_change: {
+        Args: { p_accept: boolean; p_change_id: string };
+        Returns: {
+            created_at: string;
+            dest_address: string;
+            dest_lat: number;
+            dest_lng: number;
+            distance_km: number;
+            duration_min: number;
+            id: string;
+            new_fare: number;
+            previous_fare: number;
+            resolved_at: string | null;
+            ride_id: string;
+            status: Database['public']['Enums']['destination_change_status'];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'ride_destination_changes';
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -1470,6 +1550,7 @@ export type Database = {
       };
     };
     Enums: {
+      destination_change_status: 'pending' | 'accepted' | 'rejected' | 'cancelled';
       app_mode: 'passenger' | 'driver';
       driver_status: 'pending_verification' | 'active' | 'rejected' | 'suspended';
       license_category: 'A1' | 'A2';
@@ -1605,6 +1686,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      destination_change_status: ['pending', 'accepted', 'rejected', 'cancelled'],
       app_mode: ['passenger', 'driver'],
       driver_status: ['pending_verification', 'active', 'rejected', 'suspended'],
       license_category: ['A1', 'A2'],
