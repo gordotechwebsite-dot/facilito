@@ -152,7 +152,7 @@ export default function DriverDashboard() {
         center={position ?? { latitude: 5.5353, longitude: -73.3678 }}
         userLocation={position}
         pickup={incoming ? { latitude: incoming.origin_lat, longitude: incoming.origin_lng } : null}
-        bottomInset={incoming ? 320 : 220}
+        bottomInset={incoming ? 320 : 280}
       />
       <View
         className="absolute inset-x-4 flex-row items-start gap-3"
