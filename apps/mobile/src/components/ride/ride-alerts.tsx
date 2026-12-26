@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { registerForPush } from '@/lib/push';
 import { useSession } from '@/lib/session';
+import { playSound } from '@/lib/sounds';
 import { supabase } from '@/lib/supabase';
 
 type Kind =
@@ -41,6 +42,7 @@ const URGENT: Kind[] = ['driver_near', 'driver_arrived', 'driver_waiting', 'trip
 const VISIBLE_MS = 6000;
 
 function buzz(kind: Kind) {
+  if (kind === 'driver_assigned') void playSound('accepted');
   if (Platform.OS === 'web') return;
   void Haptics.notificationAsync(
     kind === 'trip_cancelled'

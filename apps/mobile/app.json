@@ -57,6 +57,14 @@
           "photosPermission": "Facilito necesita tus fotos para subir documentos y comprobantes de pago.",
           "cameraPermission": "Facilito usa la cámara para tu selfie de verificación y fotos de documentos."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "experiments": {
