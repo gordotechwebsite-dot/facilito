@@ -104,7 +104,9 @@ export function RideAlerts() {
   useEffect(() => {
     if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
     const { identifier, content } = response.notification.request;
-    const rideId = (content.data as { ride_id?: unknown } | undefined)?.ride_id;
+    const data = content.data as { ride_id?: unknown; kind?: unknown } | undefined;
+    const rideId = data?.ride_id;
+    if (data?.kind === 'chat') return;
     if (handledResponse.current === identifier || typeof rideId !== 'string' || !userId) return;
     handledResponse.current = identifier;
     if (!pathname.endsWith(`/ride/${rideId}`)) openRide(rideId);

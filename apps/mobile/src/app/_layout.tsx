@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ChatAlerts } from '@/components/ride/chat-alerts';
 import { BackgroundLayout } from '@/components/ui/app-background';
 import { SessionProvider } from '@/lib/session';
 
@@ -20,6 +21,7 @@ export default function RootLayout() {
             animation: 'fade',
           }}
         />
+        <ChatAlerts />
       </SessionProvider>
     </SafeAreaProvider>
   );

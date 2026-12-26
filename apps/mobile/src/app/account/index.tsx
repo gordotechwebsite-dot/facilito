@@ -20,6 +20,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 const ITEMS: { icon: IconName; label: string; href: Parameters<typeof router.push>[0] }[] = [
   { icon: 'time-outline', label: 'Historial de viajes', href: '/account/history' },
+  { icon: 'chatbubbles-outline', label: 'Mensajes', href: '/account/messages' },
   { icon: 'star-outline', label: 'Mis calificaciones', href: '/account/reviews' },
   { icon: 'card-outline', label: 'Pago', href: '/account/payment' },
   { icon: 'chatbubble-ellipses-outline', label: 'Soporte', href: '/account/support' },

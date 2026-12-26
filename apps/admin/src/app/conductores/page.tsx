@@ -115,11 +115,16 @@ export default function DriversPage(props: PageProps<'/conductores'>) {
     <main className="mx-auto w-full max-w-5xl flex-1 p-6 md:p-10">
       <div className="flex items-start justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Verificación de conductores</h1>
-        <form action={signOut}>
-          <Button type="submit" variant="ghost" size="sm">
-            Cerrar sesión
-          </Button>
-        </form>
+        <div className="flex items-center gap-2">
+          <Link href="/viajes" className="text-sm underline">
+            Viajes y chats
+          </Link>
+          <form action={signOut}>
+            <Button type="submit" variant="ghost" size="sm">
+              Cerrar sesión
+            </Button>
+          </form>
+        </div>
       </div>
       <p className="mt-1 text-muted-foreground">
         Revisa los datos, documentos y antecedentes de cada aspirante.
