@@ -152,9 +152,27 @@ export default function DriverDashboard() {
         center={position ?? { latitude: 5.5353, longitude: -73.3678 }}
         userLocation={position}
         pickup={incoming ? { latitude: incoming.origin_lat, longitude: incoming.origin_lng } : null}
-        bottomInset={incoming ? 320 : 260}
+        bottomInset={incoming ? 320 : 220}
       />
-      <View className="absolute inset-x-4 flex-row justify-end" style={{ top: insets.top + 8 }}>
+      <View
+        className="absolute inset-x-4 flex-row items-start gap-3"
+        style={{ top: insets.top + 8 }}
+      >
+        <View className="flex-1 flex-row items-center gap-3 rounded-floating border border-floating-line bg-floating/95 px-4 py-2.5">
+          <View className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-success' : 'bg-secondary'}`} />
+          <View className="flex-1">
+            <Text className="text-[16px] font-semibold text-white">
+              {online ? 'Estás conectado' : 'Estás desconectado'}
+            </Text>
+            <Text className="text-[13px] text-secondary">
+              {noCredit && !online
+                ? 'Sin créditos: recarga desde tu perfil (≡) para conectarte.'
+                : online
+                  ? 'Buscando solicitudes cercanas'
+                  : 'Toca CONECTAR para recibir viajes'}
+            </Text>
+          </View>
+        </View>
         <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
       </View>
 
@@ -175,26 +193,12 @@ export default function DriverDashboard() {
             />
           </View>
         ) : (
-          <>
-            <OnlineButton
-              online={online}
-              loading={toggling}
-              disabled={!online && noCredit}
-              onPress={() => (online ? confirmDisconnect() : void toggle(true))}
-            />
-            <View className="items-center rounded-2xl border border-floating-line bg-floating/95 px-5 py-3">
-              <Text className="text-[17px] font-semibold text-white">
-                {online ? 'Estás conectado' : 'Estás desconectado'}
-              </Text>
-              <Text className="mt-0.5 text-center text-[13px] text-secondary">
-                {noCredit && !online
-                  ? 'Sin créditos: recarga desde tu perfil (≡) para conectarte.'
-                  : online
-                    ? 'Buscando solicitudes cercanas'
-                    : 'Toca CONECTAR para recibir viajes'}
-              </Text>
-            </View>
-          </>
+          <OnlineButton
+            online={online}
+            loading={toggling}
+            disabled={!online && noCredit}
+            onPress={() => (online ? confirmDisconnect() : void toggle(true))}
+          />
         )}
       </View>
     </View>
