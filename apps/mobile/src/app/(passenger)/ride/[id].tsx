@@ -9,7 +9,7 @@ import { formatCOP, PAYMENT_METHOD_LABELS, SUPPORT_EMERGENCY_NUMBER } from '@fac
 import { DarkMap } from '@/components/map/dark-map';
 import { PaymentKey } from '@/components/ride/payment-key';
 import { FloatingButton, PrimaryButton, QuickAction } from '@/components/ui/buttons';
-import { Card, Divider } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { clockIn, errorMessage, formatRating } from '@/lib/format';
 import { haversineKm, minutesForKm, type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
@@ -251,24 +251,23 @@ export default function PassengerRideScreen() {
       </View>
 
       <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
-        <Card>
-          <View className="items-center px-4 py-4">
-            <Text
-              className="text-center text-[19px] font-semibold text-white"
-              style={tabular}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
-            >
-              {title}
+        <View className="items-center px-4 pt-1">
+          <Text
+            className="text-center text-[19px] font-semibold text-white"
+            style={tabular}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            {title}
+          </Text>
+          {status === 'in_progress' ? null : (
+            <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
+              {status === 'searching' ? 'Avisaremos a las motos cercanas' : ride.origin_address}
             </Text>
-            {status === 'in_progress' ? null : (
-              <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
-                {status === 'searching' ? 'Avisaremos a las motos cercanas' : ride.origin_address}
-              </Text>
-            )}
-          </View>
-          <Divider />
+          )}
+        </View>
+        <Card>
           {status === 'searching' ? (
             <View className="p-4">
               <ActivityIndicator color="#FFFFFF" />
