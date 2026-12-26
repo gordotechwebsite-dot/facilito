@@ -11,10 +11,10 @@ import { requestLocation } from '@/lib/use-current-location';
 import { MapPill, MotoMarker, NearbyMotoMarker, RoutePin, UserLocationDot } from './markers';
 import type { DarkMapProps } from './types';
 
-/** ~5 km de lado: se ven las calles alrededor y no solo la cuadra. */
-const DELTA = 0.045;
-/** Al encuadrar puntos cercanos (moto a pocas cuadras), no acercar más que ~2 km. */
-const MIN_FIT_DELTA = 0.02;
+/** ~800 m de lado: se ve la cuadra y las calles alrededor. */
+const DELTA = 0.007;
+/** Al encuadrar puntos cercanos (moto a pocas cuadras), no acercar más que ~550 m. */
+const MIN_FIT_DELTA = 0.005;
 // Expo Go no incluye el SDK de Google Maps para iOS: allí se usa Apple Maps en modo oscuro.
 const googleEnabled =
   hasGoogleMaps && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
