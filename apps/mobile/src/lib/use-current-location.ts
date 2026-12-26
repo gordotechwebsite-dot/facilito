@@ -44,10 +44,14 @@ async function locate(prompt: boolean): Promise<boolean> {
       if (prompt && !canAskAgain) offerSettings();
       return false;
     }
-    const last = await Location.getLastKnownPositionAsync();
-    if (last) update({ location: last.coords, permissionDenied: false }, true);
+    // Una posición guardada vieja o imprecisa pondría la recogida lejos de donde está el usuario.
+    const last = await Location.getLastKnownPositionAsync({
+      maxAge: 2 * 60_000,
+      requiredAccuracy: 100,
+    });
+    if (last) update({ location: toPoint(last.coords), permissionDenied: false }, true);
     const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-    update({ location: current.coords, permissionDenied: false }, true);
+    update({ location: toPoint(current.coords), permissionDenied: false }, true);
     return true;
   } catch {
     update({ location: state.location ?? FALLBACK });
@@ -107,4 +111,9 @@ function subscribe(listener: () => void) {
 
 function getState() {
   return state;
+}
+
+/** Las coordenadas de expo-location traen velocidad, altitud, etc.; Google rechaza esos campos. */
+function toPoint({ latitude, longitude }: LatLng): LatLng {
+  return { latitude, longitude };
 }

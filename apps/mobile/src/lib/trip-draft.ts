@@ -6,6 +6,8 @@ export interface DraftPlace {
   title: string;
   address: string;
   coordinate: LatLng;
+  /** Recogida tomada del GPS: se actualiza sola cuando llega una ubicación más precisa. */
+  auto?: boolean;
 }
 
 export type DraftTarget = 'pickup' | 'destination' | 'reroute';
