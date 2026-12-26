@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { phoneSchema } from '@facilito/shared';
@@ -9,11 +9,12 @@ import { Segmented } from '@/components/ui/segmented';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { errorMessage } from '@/lib/format';
+import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
 type Method = 'phone' | 'email';
 
-// Cuenta de pasajero de supabase/seed.sql; el botón solo existe en desarrollo (Expo Go).
+// Cuentas de supabase/seed.sql; los botones solo existen en desarrollo (Expo Go).
 const DEMO_ACCOUNTS = {
   passenger: { email: 'pasajero@facilito.test', password: 'Facilito123!' },
   driver: { email: 'conductor@facilito.test', password: 'Facilito123!' },
@@ -29,8 +30,16 @@ export default function SignInScreen() {
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState<keyof typeof DEMO_ACCOUNTS | null>(null);
+  const { profile } = useSession();
 
   const done = () => router.replace('/');
+
+  // Se espera a que la sesión tenga el perfil con el modo elegido; si no, el inicio
+  // redirige con el modo anterior.
+  useEffect(() => {
+    if (demoMode && profile?.active_mode === demoMode) router.replace('/');
+  }, [demoMode, profile?.active_mode]);
 
   const run = async (fn: () => Promise<void>) => {
     setError(null);
@@ -88,7 +97,7 @@ export default function SignInScreen() {
       await supabase.auth.signOut({ scope: 'local' });
       const { error: again } = await supabase.auth.signInWithPassword(DEMO_ACCOUNTS[mode]);
       if (again) throw again;
-      done();
+      setDemoMode(mode);
     });
 
   return (
