@@ -180,6 +180,11 @@ export default function PassengerRideScreen() {
       : moto && target
         ? minutesForKm(haversineKm(moto, target) * 1.3)
         : null;
+  // La llave de pago aparece cuando falta ~1 minuto (o 400 m) para llegar; al final, en la calificación.
+  const nearDestination =
+    status === 'in_progress' &&
+    ((etaMin != null && etaMin <= 1) ||
+      (moto != null && dest != null && haversineKm(moto, dest) <= 0.4));
   const [destTitle, destAddress] = ride.dest_address.split(' · ');
   const payKey =
     ride.payment_method === 'nequi'
@@ -388,7 +393,7 @@ export default function PassengerRideScreen() {
               {formatCOP(Number(ride.estimated_fare))}
             </Text>
           </Card>
-        ) : payKey && status === 'in_progress' ? (
+        ) : payKey && nearDestination ? (
           <Card className="p-4">
             <PaymentKey label={PAYMENT_METHOD_LABELS[ride.payment_method]} value={payKey} />
           </Card>
