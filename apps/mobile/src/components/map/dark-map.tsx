@@ -11,7 +11,10 @@ import { requestLocation } from '@/lib/use-current-location';
 import { MapPill, MotoMarker, NearbyMotoMarker, RoutePin, UserLocationDot } from './markers';
 import type { DarkMapProps } from './types';
 
-const DELTA = 0.02;
+/** ~5 km de lado: se ven las calles alrededor y no solo la cuadra. */
+const DELTA = 0.045;
+/** Al encuadrar puntos cercanos (moto a pocas cuadras), no acercar más que ~2 km. */
+const MIN_FIT_DELTA = 0.02;
 // Expo Go no incluye el SDK de Google Maps para iOS: allí se usa Apple Maps en modo oscuro.
 const googleEnabled =
   hasGoogleMaps && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
@@ -36,6 +39,13 @@ export function DarkMap({
       (p): p is NonNullable<typeof p> => Boolean(p),
     );
     if (points.length >= 2) {
+      const lat = points.reduce((sum, p) => sum + p.latitude, 0) / points.length;
+      const lng = points.reduce((sum, p) => sum + p.longitude, 0) / points.length;
+      const half = MIN_FIT_DELTA / 2;
+      points.push(
+        { latitude: lat - half, longitude: lng - half },
+        { latitude: lat + half, longitude: lng + half },
+      );
       ref.current?.fitToCoordinates(points, {
         edgePadding: { top: 120, right: 60, bottom: bottomInset, left: 60 },
         animated: true,
