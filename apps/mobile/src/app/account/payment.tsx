@@ -10,7 +10,7 @@ import { getPreferences, setPreference } from '@/lib/preferences';
 
 const DESCRIPTIONS: Record<PaymentMethod, string> = {
   cash: 'Pagas al conductor al terminar el viaje.',
-  nequi: 'Transfieres a la llave Nequi del conductor con un QR.',
+  nequi: 'Transfieres a la llave Nequi del conductor.',
   bre_b: 'Transfieres con la llave Bre-B del conductor desde cualquier banco.',
 };
 
