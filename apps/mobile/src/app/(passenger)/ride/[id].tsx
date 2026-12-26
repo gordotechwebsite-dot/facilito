@@ -262,13 +262,11 @@ export default function PassengerRideScreen() {
             >
               {title}
             </Text>
-            <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
-              {status === 'in_progress'
-                ? destTitle
-                : status === 'searching'
-                  ? 'Avisaremos a las motos cercanas'
-                  : ride.origin_address}
-            </Text>
+            {status === 'in_progress' ? null : (
+              <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
+                {status === 'searching' ? 'Avisaremos a las motos cercanas' : ride.origin_address}
+              </Text>
+            )}
           </View>
           <Divider />
           {status === 'searching' ? (
