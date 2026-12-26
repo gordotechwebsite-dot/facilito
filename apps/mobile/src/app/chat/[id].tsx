@@ -6,6 +6,7 @@ import {
   Alert,
   FlatList,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -15,7 +16,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChatPhoto } from '@/components/chat/chat-photo';
 import { FloatingButton } from '@/components/ui/buttons';
+import { pickImage } from '@/components/ui/upload-tile';
 import { errorMessage } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { CHAT_ISSUES, QUICK_PHRASES, useRideChat, type ChatMessage } from '@/lib/use-ride-chat';
@@ -39,9 +42,14 @@ function Bubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
   return (
     <View className={`my-1 max-w-[80%] ${mine ? 'self-end' : 'self-start'}`}>
       <View
-        className={`rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-white' : 'rounded-bl-md border border-floating-line bg-floating'}`}
+        className={`rounded-2xl ${message.image_path ? 'p-1' : 'px-3.5 py-2'} ${mine ? 'rounded-br-md bg-white' : 'rounded-bl-md border border-floating-line bg-floating'}`}
       >
-        <Text className={`text-[15px] ${mine ? 'text-black' : 'text-white'}`}>{message.body}</Text>
+        {message.image_path ? <ChatPhoto path={message.image_path} /> : null}
+        {message.body ? (
+          <Text className={`text-[15px] ${mine ? 'text-black' : 'text-white'}`}>
+            {message.body}
+          </Text>
+        ) : null}
       </View>
       <Text className={`mt-0.5 text-[11px] text-white/40 ${mine ? 'text-right' : ''}`}>
         {formatTime(message.created_at)}
@@ -55,7 +63,7 @@ export default function RideChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { session } = useSession();
-  const { messages, info, send, reopen } = useRideChat(id);
+  const { messages, info, send, sendPhoto, report, reopen } = useRideChat(id);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const list = useRef<FlatList<ChatMessage>>(null);
@@ -72,6 +80,47 @@ export default function RideChatScreen() {
     } finally {
       setSending(false);
     }
+  }
+
+  async function sendPicked(source: 'camera' | 'library') {
+    const userId = session?.user.id;
+    if (!userId) return;
+    try {
+      const asset = await pickImage(source, 'back');
+      if (!asset) return;
+      setSending(true);
+      await sendPhoto(asset, userId);
+    } catch (e) {
+      Alert.alert('No se pudo enviar la foto', errorMessage(e));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function askPhoto() {
+    Alert.alert('Enviar una foto', 'Ayuda a que te encuentren más fácil.', [
+      { text: 'Tomar foto', onPress: () => void sendPicked('camera') },
+      { text: 'Elegir de la galería', onPress: () => void sendPicked('library') },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  }
+
+  function askEmergency() {
+    Alert.alert('Emergencia', 'El equipo de Facilito revisará esta conversación.', [
+      {
+        text: 'Reportar esta conversación',
+        style: 'destructive',
+        onPress: () => {
+          report()
+            .then(() =>
+              Alert.alert('Conversación reportada', 'El equipo de Facilito la revisará pronto.'),
+            )
+            .catch((e: unknown) => Alert.alert('No se pudo reportar', errorMessage(e)));
+        },
+      },
+      { text: 'Llamar al 123', onPress: () => void Linking.openURL('tel:123') },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
   }
 
   function askReopen() {
@@ -113,6 +162,17 @@ export default function RideChatScreen() {
           <Text className="text-[17px] font-semibold text-white">{info?.other_name ?? 'Chat'}</Text>
           {subtitle ? <Text className="text-xs text-white/50">{subtitle}</Text> : null}
         </View>
+        {info ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Emergencia: reportar esta conversación"
+            onPress={askEmergency}
+            className="h-11 flex-row items-center gap-1.5 rounded-full border border-danger/50 bg-danger/15 px-3.5 active:opacity-70"
+          >
+            <Ionicons name="shield-checkmark-outline" size={18} color="#FF453A" />
+            <Text className="text-sm font-semibold text-danger">Emergencia</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <Text className="px-6 pb-1 text-center text-[11px] text-white/40">
@@ -161,6 +221,15 @@ export default function RideChatScreen() {
             ))}
           </ScrollView>
           <View className="flex-row items-end gap-2 px-4">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Enviar una foto"
+              disabled={sending}
+              onPress={askPhoto}
+              className={`h-12 w-12 items-center justify-center rounded-full border border-floating-line bg-floating ${sending ? 'opacity-40' : 'active:opacity-70'}`}
+            >
+              <Ionicons name="camera-outline" size={22} color="#FFFFFF" />
+            </Pressable>
             <TextInput
               value={text}
               onChangeText={setText}

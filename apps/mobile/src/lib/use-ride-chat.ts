@@ -1,8 +1,10 @@
+import type { ImagePickerAsset } from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { Database } from '@facilito/shared';
 
+import { uploadImage } from './storage';
 import { supabase } from './supabase';
 
 export type ChatMessage = Database['public']['Tables']['ride_messages']['Row'];
@@ -95,6 +97,27 @@ export function useRideChat(rideId: string | undefined) {
     [rideId],
   );
 
+  const sendPhoto = useCallback(
+    async (asset: ImagePickerAsset, userId: string) => {
+      if (!rideId) return;
+      const path = await uploadImage('ride-chat', rideId, userId, asset);
+      const { data, error } = await supabase.rpc('send_ride_photo', {
+        p_ride_id: rideId,
+        p_path: path,
+      });
+      if (error) throw error;
+      setMessages((prev) => (prev?.some((m) => m.id === data.id) ? prev : [...(prev ?? []), data]));
+    },
+    [rideId],
+  );
+
+  const report = useCallback(async () => {
+    if (!rideId) return;
+    const { error } = await supabase.rpc('report_ride_chat', { p_ride_id: rideId });
+    if (error) throw error;
+    await load();
+  }, [rideId, load]);
+
   const reopen = useCallback(
     async (reason: ChatIssue) => {
       if (!rideId) return;
@@ -108,7 +131,7 @@ export function useRideChat(rideId: string | undefined) {
     [rideId, load],
   );
 
-  return { messages, info, send, reopen, reload: load };
+  return { messages, info, send, sendPhoto, report, reopen, reload: load };
 }
 
 /** Mensajes sin leer del chat de un viaje, para el globo del botón. */

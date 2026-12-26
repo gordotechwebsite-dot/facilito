@@ -345,6 +345,7 @@ export type Database = {
           body: string;
           created_at: string;
           id: string;
+          image_path: string | null;
           is_system: boolean;
           ride_id: string;
           sender_id: string | null;
@@ -354,6 +355,7 @@ export type Database = {
           body: string;
           created_at?: string;
           id?: string;
+          image_path?: string | null;
           is_system?: boolean;
           ride_id: string;
           sender_id?: string | null;
@@ -362,6 +364,7 @@ export type Database = {
           body?: string;
           created_at?: string;
           id?: string;
+          image_path?: string | null;
           is_system?: boolean;
           ride_id?: string;
           sender_id?: string | null;
@@ -439,6 +442,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -480,6 +485,8 @@ export type Database = {
           chat_reopen_reason?: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at?: string | null;
           chat_reopened_by?: string | null;
+          chat_reported_at?: string | null;
+          chat_reported_by?: string | null;
           city_id: string;
           commission_amount?: number | null;
           completed_at?: string | null;
@@ -520,6 +527,8 @@ export type Database = {
           chat_reopen_reason?: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at?: string | null;
           chat_reopened_by?: string | null;
+          chat_reported_at?: string | null;
+          chat_reported_by?: string | null;
           city_id?: string;
           commission_amount?: number | null;
           completed_at?: string | null;
@@ -716,6 +725,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -854,6 +865,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -903,6 +916,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -1047,6 +1062,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -1096,6 +1113,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -1150,6 +1169,59 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
+          city_id: string;
+          commission_amount: number | null;
+          completed_at: string | null;
+          created_at: string;
+          dest_address: string;
+          dest_lat: number;
+          dest_lng: number;
+          dest_location: unknown;
+          distance_km: number;
+          driver_comment: string | null;
+          driver_id: string | null;
+          driver_rated_at: string | null;
+          driver_rating: number | null;
+          duration_min: number;
+          estimated_fare: number;
+          final_fare: number | null;
+          id: string;
+          origin_address: string;
+          origin_lat: number;
+          origin_lng: number;
+          origin_location: unknown;
+          passenger_comment: string | null;
+          passenger_id: string;
+          passenger_rating: number | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          rated_at: string | null;
+          started_at: string | null;
+          status: Database['public']['Enums']['ride_status'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'rides';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      report_ride_chat: {
+        Args: { p_ride_id: string };
+        Returns: {
+          accepted_at: string | null;
+          arriving_at: string | null;
+          cancellation_reason: string | null;
+          cancelled_at: string | null;
+          cancelled_by: string | null;
+          chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
+          chat_reopened_at: string | null;
+          chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -1194,6 +1266,25 @@ export type Database = {
           body: string;
           created_at: string;
           id: string;
+          image_path: string | null;
+          is_system: boolean;
+          ride_id: string;
+          sender_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'ride_messages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      send_ride_photo: {
+        Args: { p_path: string; p_ride_id: string };
+        Returns: {
+          body: string;
+          created_at: string;
+          id: string;
+          image_path: string | null;
           is_system: boolean;
           ride_id: string;
           sender_id: string | null;
@@ -1286,6 +1377,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;
@@ -1335,6 +1428,8 @@ export type Database = {
           chat_reopen_reason: Database['public']['Enums']['ride_chat_issue'] | null;
           chat_reopened_at: string | null;
           chat_reopened_by: string | null;
+          chat_reported_at: string | null;
+          chat_reported_by: string | null;
           city_id: string;
           commission_amount: number | null;
           completed_at: string | null;

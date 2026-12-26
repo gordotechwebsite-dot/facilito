@@ -14,8 +14,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationQueriesSchemes": ["comgooglemaps", "waze", "whatsapp"],
-        "NSCameraUsageDescription": "Facilito usa la cámara para tu selfie de verificación y fotos de documentos.",
-        "NSPhotoLibraryUsageDescription": "Facilito necesita tus fotos para subir documentos y comprobantes de pago."
+        "NSCameraUsageDescription": "Facilito usa la cámara para tu selfie de verificación, fotos de documentos y fotos en el chat del viaje.",
+        "NSPhotoLibraryUsageDescription": "Facilito necesita tus fotos para subir documentos, comprobantes de pago y fotos en el chat del viaje."
       },
       "buildNumber": "1"
     },
@@ -54,8 +54,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Facilito necesita tus fotos para subir documentos y comprobantes de pago.",
-          "cameraPermission": "Facilito usa la cámara para tu selfie de verificación y fotos de documentos."
+          "photosPermission": "Facilito necesita tus fotos para subir documentos, comprobantes de pago y fotos en el chat del viaje.",
+          "cameraPermission": "Facilito usa la cámara para tu selfie de verificación, fotos de documentos y fotos en el chat del viaje."
         }
       ],
       [

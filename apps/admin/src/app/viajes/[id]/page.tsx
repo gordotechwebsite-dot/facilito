@@ -28,11 +28,19 @@ async function RideDetail({ params }: { params: PageProps<'/viajes/[id]'>['param
     supabase.from('rides').select(`*, ${RIDE_PEOPLE}`).eq('id', id).maybeSingle(),
     supabase
       .from('ride_messages')
-      .select('id, sender_id, body, is_system, created_at')
+      .select('id, sender_id, body, image_path, is_system, created_at')
       .eq('ride_id', id)
       .order('created_at', { ascending: true }),
   ]);
   if (!ride) notFound();
+
+  const paths = (messages ?? []).flatMap((m) => (m.image_path ? [m.image_path] : []));
+  const { data: signed } = paths.length
+    ? await supabase.storage.from('ride-chat').createSignedUrls(paths, 60 * 60)
+    : { data: [] };
+  const photoUrl = new Map(
+    (signed ?? []).flatMap((s) => (s.path && s.signedUrl ? [[s.path, s.signedUrl] as const] : [])),
+  );
 
   const passengerName = ride.passenger?.full_name ?? 'Pasajero';
   const driverName = ride.driver?.profile?.full_name ?? 'Conductor';
@@ -48,6 +56,9 @@ async function RideDetail({ params }: { params: PageProps<'/viajes/[id]'>['param
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-bold tracking-tight">Viaje</h1>
         <Badge variant="secondary">{RIDE_STATUS_LABELS[ride.status]}</Badge>
+        {ride.chat_reported_at ? (
+          <Badge variant="destructive">Chat reportado al equipo</Badge>
+        ) : null}
         {ride.chat_reopen_reason ? (
           <Badge variant="destructive">
             Chat reanudado: {CHAT_ISSUE_LABELS[ride.chat_reopen_reason]}
@@ -81,6 +92,11 @@ async function RideDetail({ params }: { params: PageProps<'/viajes/[id]'>['param
               <Field label="Cancelado" value={formatDateTime(ride.cancelled_at)} />
               <Field label="Motivo de cancelación" value={ride.cancellation_reason} />
               <Field label="Chat reanudado" value={formatDateTime(ride.chat_reopened_at)} />
+              <Field label="Chat reportado" value={formatDateTime(ride.chat_reported_at)} />
+              <Field
+                label="Reportado por"
+                value={ride.chat_reported_by ? nameOf(ride.chat_reported_by) : null}
+              />
               <Field
                 label="Reanudado por"
                 value={ride.chat_reopened_by ? nameOf(ride.chat_reopened_by) : null}
@@ -113,7 +129,17 @@ async function RideDetail({ params }: { params: PageProps<'/viajes/[id]'>['param
                     <p className="text-xs text-muted-foreground">
                       {nameOf(m.sender_id)} · {formatDateTime(m.created_at)}
                     </p>
-                    <p className="mt-0.5 whitespace-pre-wrap text-sm">{m.body}</p>
+                    {m.image_path && photoUrl.get(m.image_path) ? (
+                      <a href={photoUrl.get(m.image_path)} target="_blank" rel="noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada temporal */}
+                        <img
+                          src={photoUrl.get(m.image_path)}
+                          alt="Foto del chat"
+                          className="mt-1 max-h-64 rounded-md"
+                        />
+                      </a>
+                    ) : null}
+                    {m.body ? <p className="mt-0.5 whitespace-pre-wrap text-sm">{m.body}</p> : null}
                   </div>
                 ),
               )

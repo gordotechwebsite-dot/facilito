@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { CHAT_ISSUE_LABELS, RIDE_PEOPLE } from './chat-labels';
 
 const FILTERS = [
-  { key: 'problemas', label: 'Chats reanudados' },
+  { key: 'problemas', label: 'Chats con problemas' },
   { key: 'todos', label: 'Todos los viajes' },
 ] as const;
 
@@ -35,11 +35,11 @@ async function RidesTable({
   let query = supabase
     .from('rides')
     .select(
-      `id, status, origin_address, dest_address, created_at, chat_reopened_at, chat_reopen_reason, ${RIDE_PEOPLE}`,
+      `id, status, origin_address, dest_address, created_at, chat_reopened_at, chat_reopen_reason, chat_reported_at, ${RIDE_PEOPLE}`,
     )
-    .order(onlyIssues ? 'chat_reopened_at' : 'created_at', { ascending: false })
+    .order('created_at', { ascending: false })
     .limit(100);
-  if (onlyIssues) query = query.not('chat_reopened_at', 'is', null);
+  if (onlyIssues) query = query.or('chat_reopened_at.not.is.null,chat_reported_at.not.is.null');
   const { data: rides, error } = await query;
 
   return (
@@ -66,7 +66,7 @@ async function RidesTable({
             <p className="text-sm text-destructive">No se pudieron cargar: {error.message}</p>
           ) : !rides.length ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              {onlyIssues ? 'Nadie ha reanudado un chat por un problema.' : 'No hay viajes.'}
+              {onlyIssues ? 'Nadie ha reportado ni reanudado un chat.' : 'No hay viajes.'}
             </p>
           ) : (
             <Table>
@@ -94,10 +94,17 @@ async function RidesTable({
                     </TableCell>
                     <TableCell>{RIDE_STATUS_LABELS[ride.status]}</TableCell>
                     <TableCell>
-                      {ride.chat_reopen_reason ? (
-                        <Badge variant="destructive">
-                          {CHAT_ISSUE_LABELS[ride.chat_reopen_reason]}
-                        </Badge>
+                      {ride.chat_reported_at || ride.chat_reopen_reason ? (
+                        <div className="flex flex-wrap gap-1">
+                          {ride.chat_reported_at ? (
+                            <Badge variant="destructive">Reportado</Badge>
+                          ) : null}
+                          {ride.chat_reopen_reason ? (
+                            <Badge variant="destructive">
+                              {CHAT_ISSUE_LABELS[ride.chat_reopen_reason]}
+                            </Badge>
+                          ) : null}
+                        </div>
                       ) : (
                         '—'
                       )}
