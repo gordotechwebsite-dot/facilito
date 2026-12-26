@@ -1,6 +1,6 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   LayoutAnimation,
@@ -23,7 +23,7 @@ import { DarkMap } from '@/components/map/dark-map';
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatKm } from '@/lib/format';
-import { haversineKm } from '@/lib/geo';
+import { haversineKm, type LatLng } from '@/lib/geo';
 import { getRoute, reverseGeocode, type RouteResult } from '@/lib/maps-api';
 import { getPreferences } from '@/lib/preferences';
 import { useSession } from '@/lib/session';
@@ -72,6 +72,7 @@ export default function PassengerHome() {
     getPreferences().then((p) => setPayment(p.payment));
   }, []);
 
+  const latestFix = useRef<LatLng | null>(null);
   // La recogida por defecto es la ubicación actual, y se corrige cuando el GPS afina la posición.
   useEffect(() => {
     if (!location) return;
@@ -79,8 +80,9 @@ export default function PassengerHome() {
     const current = tripDraft.get().pickup;
     if (!isAuto(current)) return;
     if (current && haversineKm(current.coordinate, location) * 1000 < PICKUP_REFRESH_M) return;
+    latestFix.current = location;
     reverseGeocode(location).then((address) => {
-      if (!isAuto(tripDraft.get().pickup)) return;
+      if (latestFix.current !== location || !isAuto(tripDraft.get().pickup)) return;
       tripDraft.set('pickup', {
         title: 'Ubicación actual',
         address,
