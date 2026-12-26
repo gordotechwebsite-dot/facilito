@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -226,6 +227,8 @@ export default function PassengerRideScreen() {
           ) : null}
           <Pressable
             disabled={busy}
+            accessibilityRole="button"
+            accessibilityLabel="Editar destino"
             onPress={() => router.push('/(passenger)/search?target=reroute')}
             className="flex-row items-center justify-between px-4 py-3.5 active:opacity-60"
           >
@@ -235,9 +238,11 @@ export default function PassengerRideScreen() {
                 {destAddress ?? destTitle}
               </Text>
             </View>
-            <Text className="text-[15px] font-semibold text-white">
-              {busy ? 'Guardando…' : 'Editar destino'}
-            </Text>
+            {busy ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Ionicons name="pencil" size={20} color="#FFFFFF" />
+            )}
           </Pressable>
         </Card>
 
