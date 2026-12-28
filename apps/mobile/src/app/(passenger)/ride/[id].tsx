@@ -285,7 +285,7 @@ export default function PassengerRideScreen() {
             >
               {title}
             </Text>
-            {status === 'in_progress' ? null : (
+            {status === 'in_progress' || status === 'arriving' ? null : (
               <Text
                 className={`mt-1 text-[14px] text-secondary ${
                   status === 'arriving' ? 'text-left' : 'text-center'
