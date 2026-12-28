@@ -22,6 +22,7 @@ import { useCurrentLocation } from '@/lib/use-current-location';
 import { useDestinationChange } from '@/lib/use-destination-change';
 import { startDriverBackgroundLocation } from '@/lib/background-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
+import { WaitTimer } from '@/components/ride/wait-timer';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
 import { useUnreadChat } from '@/lib/use-ride-chat';
@@ -260,6 +261,7 @@ export default function DriverRideScreen() {
             )}
           </Pressable>
         </View>
+        {status === 'arriving' ? <WaitTimer since={ride.arriving_at} role="driver" /> : null}
 
         {pendingChange ? (
           <Card className="gap-3 border-champagne p-4">

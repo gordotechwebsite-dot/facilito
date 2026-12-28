@@ -15,6 +15,7 @@ import { clockIn, errorMessage, formatRating } from '@/lib/format';
 import { haversineKm, minutesForKm, type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
 import { SearchingTrack } from '@/components/ride/searching-track';
+import { WaitTimer } from '@/components/ride/wait-timer';
 import { supabase } from '@/lib/supabase';
 import { tripDraft, useTripDraft } from '@/lib/trip-draft';
 import { useDestinationChange } from '@/lib/use-destination-change';
@@ -286,6 +287,11 @@ export default function PassengerRideScreen() {
               {status === 'searching' ? 'Avisaremos a las motos cercanas' : ride.origin_address}
             </Text>
           )}
+          {status === 'arriving' ? (
+            <View className="mt-3">
+              <WaitTimer since={ride.arriving_at} role="passenger" />
+            </View>
+          ) : null}
         </View>
         <Card>
           {status === 'searching' ? <SearchingTrack /> : null}
