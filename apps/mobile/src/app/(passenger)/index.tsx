@@ -20,6 +20,7 @@ import {
 } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
+import { BouncingArrow } from '@/components/ui/bouncing-arrow';
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatKm } from '@/lib/format';
@@ -270,7 +271,7 @@ export default function PassengerHome() {
               </Text>
             ) : null}
           </Pressable>
-          <Text className="pl-[19px] text-[13px] text-secondary">↓</Text>
+          <BouncingArrow className="pl-[19px] text-[13px] text-secondary" />
           <Pressable
             className="flex-row items-center gap-3 px-4 py-3.5 active:opacity-60"
             onPress={() => router.push('/(passenger)/search?target=destination')}
