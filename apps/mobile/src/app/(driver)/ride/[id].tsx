@@ -101,7 +101,13 @@ export default function DriverRideScreen() {
   useEffect(() => {
     const from = position ?? pickup;
     if (!from || !target) return;
-    getRoute(from, target).then((r) => setRouteCoords(r.coordinates));
+    let current = true;
+    getRoute(from, target).then((r) => {
+      if (current) setRouteCoords(r.coordinates);
+    });
+    return () => {
+      current = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromKey, status, ride?.dest_lat]);
 
