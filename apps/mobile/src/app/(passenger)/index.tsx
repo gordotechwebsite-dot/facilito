@@ -187,7 +187,6 @@ export default function PassengerHome() {
     setPaymentOpen(false);
   };
 
-  const mapHeight = Math.round(height * 0.5);
   const headline =
     etaMin === undefined
       ? 'Buscando motos cerca…'
@@ -197,7 +196,7 @@ export default function PassengerHome() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <View style={{ height: mapHeight }}>
+      <View className="flex-1">
         <DarkMap
           center={pickupPoint ?? { latitude: 5.5353, longitude: -73.3678 }}
           userLocation={permissionDenied ? null : location}
@@ -246,7 +245,9 @@ export default function PassengerHome() {
         </View>
       </View>
 
+      {/* El panel ocupa solo lo que necesita su contenido; el mapa toma el resto. */}
       <ScrollView
+        style={{ flexGrow: 0, maxHeight: Math.round(height * 0.62) }}
         contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
       >
         <Card>
