@@ -94,7 +94,8 @@ export default function PassengerHome() {
       if (!pickupPoint) return;
       supabase
         .rpc('nearest_driver_eta', { p_lat: pickupPoint.latitude, p_lng: pickupPoint.longitude })
-        .then(({ data }) => setEtaMin(data ?? null));
+        // Más de 30 min indica una ubicación vieja o lejana: no se muestra como tiempo real.
+        .then(({ data }) => setEtaMin(data != null && data <= 30 ? data : null));
     },
     20_000,
     Boolean(pickupPoint),
