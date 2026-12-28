@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { driverHome, isRideDismissed } from '@/lib/driver-requests';
+import { useLastNotificationResponse } from '@/lib/notification-response';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { useInterval } from '@/lib/use-interval';
@@ -20,7 +21,7 @@ export function DriverRequestAlerts() {
     profile?.active_mode === 'driver' &&
     driver?.status === 'active' &&
     Boolean(driver?.is_online);
-  const response = Notifications.useLastNotificationResponse();
+  const response = useLastNotificationResponse();
   const handledResponse = useRef<string | null>(null);
 
   const check = useCallback(async () => {

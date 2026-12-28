@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLastNotificationResponse } from '@/lib/notification-response';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import type { ChatMessage } from '@/lib/use-ride-chat';
@@ -29,7 +30,7 @@ export function ChatAlerts() {
   useEffect(() => {
     pathRef.current = pathname;
   }, [pathname]);
-  const response = Notifications.useLastNotificationResponse();
+  const response = useLastNotificationResponse();
   const handledResponse = useRef<string | null>(null);
 
   useEffect(() => {

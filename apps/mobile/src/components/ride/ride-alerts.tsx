@@ -7,6 +7,7 @@ import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { registerForPush } from '@/lib/push';
+import { useLastNotificationResponse } from '@/lib/notification-response';
 import { useSession } from '@/lib/session';
 import { playSound } from '@/lib/sounds';
 import { supabase } from '@/lib/supabase';
@@ -65,7 +66,7 @@ export function RideAlerts() {
   const pathname = usePathname();
   const [alert, setAlert] = useState<Alert | null>(null);
   const [slide] = useState(() => new Animated.Value(0));
-  const response = Notifications.useLastNotificationResponse();
+  const response = useLastNotificationResponse();
   const handledResponse = useRef<string | null>(null);
 
   useEffect(() => {

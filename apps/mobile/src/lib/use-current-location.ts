@@ -17,10 +17,12 @@ const STALE_MS = 60_000;
 interface LocationState {
   location: LatLng | null;
   permissionDenied: boolean;
+  /** La ubicación viene del GPS (no es el centro de Tunja por defecto). */
+  isReal: boolean;
 }
 
 // Estado compartido por todas las pantallas, para no pedir el permiso en cada una.
-let state: LocationState = { location: null, permissionDenied: false };
+let state: LocationState = { location: null, permissionDenied: false, isReal: false };
 const listeners = new Set<() => void>();
 let started = false;
 let inflight: Promise<boolean> | null = null;
@@ -28,7 +30,7 @@ let fixedAt = 0;
 
 function update(next: Partial<LocationState>, fresh = false) {
   if (fresh) fixedAt = Date.now();
-  state = { ...state, ...next };
+  state = { ...state, ...next, isReal: fresh || (state.isReal && next.location !== FALLBACK) };
   listeners.forEach((l) => l());
 }
 
@@ -92,6 +94,11 @@ function refresh() {
 export function requestLocation() {
   started = true;
   return run(() => locate(true));
+}
+
+/** Ubicación real más reciente, o `null` si no hay permiso (no devuelve el centro de Tunja). */
+export function lastRealLocation() {
+  return state.isReal && !state.permissionDenied ? state.location : null;
 }
 
 /** Ubicación actual; si no hay permiso, usa el centro de Tunja. */

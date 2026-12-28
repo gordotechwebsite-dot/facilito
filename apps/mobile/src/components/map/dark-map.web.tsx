@@ -25,6 +25,7 @@ export function DarkMap({
   nearbyMotos = [],
   pills = [],
   bottomInset = 40,
+  topInset = 110,
 }: DarkMapProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const points = [...(route?.coordinates ?? []), pickup, destination, moto, userLocation].filter(
@@ -38,10 +39,10 @@ export function DarkMap({
   const maxLat = Math.max(...lats) + pad;
   const minLng = Math.min(...lngs) - pad;
   const maxLng = Math.max(...lngs) + pad;
-  const usableH = Math.max(1, size.height - bottomInset - 110);
+  const usableH = Math.max(1, size.height - bottomInset - topInset);
   const scale = Math.min(size.width / (maxLng - minLng), usableH / (maxLat - minLat));
   const offsetX = (size.width - (maxLng - minLng) * scale) / 2;
-  const offsetY = 100 + (usableH - (maxLat - minLat) * scale) / 2;
+  const offsetY = topInset - 10 + (usableH - (maxLat - minLat) * scale) / 2;
   const project = (p: LatLng) => ({
     x: offsetX + (p.longitude - minLng) * scale,
     y: offsetY + (maxLat - p.latitude) * scale,

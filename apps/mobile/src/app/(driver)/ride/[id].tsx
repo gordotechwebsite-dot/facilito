@@ -19,6 +19,7 @@ import { supabase } from '@/lib/supabase';
 import { playSound } from '@/lib/sounds';
 import { useCurrentLocation } from '@/lib/use-current-location';
 import { useDestinationChange } from '@/lib/use-destination-change';
+import { startDriverBackgroundLocation } from '@/lib/background-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
@@ -39,9 +40,13 @@ export default function DriverRideScreen() {
   const { driver, refresh } = useSession();
   const { ride } = useRide(id);
   const unreadChat = useUnreadChat(id, ride?.driver_id ?? undefined);
-  const { location, permissionDenied } = useCurrentLocation();
-  const position = useDriverLocationBroadcast(true, permissionDenied ? null : location);
+  const { location, permissionDenied, isReal } = useCurrentLocation();
+  const position = useDriverLocationBroadcast(true, permissionDenied || !isReal ? null : location);
   const [passenger, setPassenger] = useState<RidePassenger | null>(null);
+
+  useEffect(() => {
+    void startDriverBackgroundLocation();
+  }, []);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
   const [busy, setBusy] = useState(false);
   const [picker, setPicker] = useState<'first' | 'navigate' | null>(null);
@@ -101,7 +106,13 @@ export default function DriverRideScreen() {
   useEffect(() => {
     const from = position ?? pickup;
     if (!from || !target) return;
-    getRoute(from, target).then((r) => setRouteCoords(r.coordinates));
+    let current = true;
+    getRoute(from, target).then((r) => {
+      if (current) setRouteCoords(r.coordinates);
+    });
+    return () => {
+      current = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromKey, status, ride?.dest_lat]);
 
@@ -109,8 +120,10 @@ export default function DriverRideScreen() {
     if (status === 'cancelled') {
       Alert.alert('Viaje cancelado', ride?.cancellation_reason ?? 'El pasajero canceló el viaje.');
       router.replace('/(driver)');
+    } else if (status === 'completed') {
+      router.replace(`/(driver)/rate/${id}`);
     }
-  }, [status, ride?.cancellation_reason]);
+  }, [status, ride?.cancellation_reason, id]);
 
   if (!ride || !pickup || !dest) {
     return (
@@ -160,7 +173,6 @@ export default function DriverRideScreen() {
               return;
             }
             await refresh();
-            router.replace(`/(driver)/rate/${ride.id}`);
           },
         },
       ],

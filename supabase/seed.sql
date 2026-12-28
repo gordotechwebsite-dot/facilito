@@ -72,3 +72,11 @@ update public.profiles set role = 'driver' where id = '00000000-0000-0000-0000-0
 insert into public.wallet_transactions (driver_id, type, amount, payment_method, payment_reference, status, approved_by, notes)
 values ('00000000-0000-0000-0000-0000000000c1', 'credit_topup', 20000, 'cash_admin', 'SEED-0001', 'approved',
         '00000000-0000-0000-0000-0000000000a1', 'Crédito inicial de prueba');
+
+-- Oportunidades de ejemplo para conductores.
+insert into public.driver_bonus_campaigns (title, description, target_rides, bonus_amount, starts_at, ends_at, created_by)
+values
+  ('Meta semanal', 'Completa 20 viajes esta semana en cualquier ciudad.', 20, 20000,
+   date_trunc('week', now()), date_trunc('week', now()) + interval '7 days', '00000000-0000-0000-0000-0000000000a1'),
+  ('Reto del día', 'Completa 5 viajes hoy.', 5, 5000,
+   date_trunc('day', now()), date_trunc('day', now()) + interval '1 day', '00000000-0000-0000-0000-0000000000a1');

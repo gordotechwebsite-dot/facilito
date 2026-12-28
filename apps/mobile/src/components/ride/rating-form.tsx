@@ -45,13 +45,7 @@ export function RatingForm({
         maxLength={300}
         className="min-h-[80px] w-full rounded-2xl border border-line bg-black p-3 text-[15px] text-white"
       />
-      <View className="w-full flex-row items-center gap-1.5">
-        <Ionicons name="globe-outline" size={13} color="#8E8E93" />
-        <Text className="flex-1 text-[12px] text-secondary">
-          Tu comentario será público en su perfil, con tu primer nombre.
-        </Text>
-        <Text className="text-[12px] text-secondary">{comment.length}/300</Text>
-      </View>
+      <Text className="w-full text-right text-[12px] text-secondary">{comment.length}/300</Text>
     </Card>
   );
 }

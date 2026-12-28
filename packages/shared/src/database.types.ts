@@ -75,6 +75,106 @@ export type Database = {
         };
         Relationships: [];
       };
+      driver_bonus_awards: {
+        Row: {
+          awarded_at: string;
+          campaign_id: string;
+          driver_id: string;
+          wallet_transaction_id: string;
+        };
+        Insert: {
+          awarded_at?: string;
+          campaign_id: string;
+          driver_id: string;
+          wallet_transaction_id: string;
+        };
+        Update: {
+          awarded_at?: string;
+          campaign_id?: string;
+          driver_id?: string;
+          wallet_transaction_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'driver_bonus_awards_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'driver_bonus_campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'driver_bonus_awards_driver_id_fkey';
+            columns: ['driver_id'];
+            isOneToOne: false;
+            referencedRelation: 'driver_profiles';
+            referencedColumns: ['user_id'];
+          },
+          {
+            foreignKeyName: 'driver_bonus_awards_wallet_transaction_id_fkey';
+            columns: ['wallet_transaction_id'];
+            isOneToOne: false;
+            referencedRelation: 'wallet_transactions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      driver_bonus_campaigns: {
+        Row: {
+          bonus_amount: number;
+          city_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          ends_at: string;
+          id: string;
+          is_active: boolean;
+          starts_at: string;
+          target_rides: number;
+          title: string;
+        };
+        Insert: {
+          bonus_amount: number;
+          city_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          ends_at: string;
+          id?: string;
+          is_active?: boolean;
+          starts_at: string;
+          target_rides: number;
+          title: string;
+        };
+        Update: {
+          bonus_amount?: number;
+          city_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          ends_at?: string;
+          id?: string;
+          is_active?: boolean;
+          starts_at?: string;
+          target_rides?: number;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'driver_bonus_campaigns_city_id_fkey';
+            columns: ['city_id'];
+            isOneToOne: false;
+            referencedRelation: 'cities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'driver_bonus_campaigns_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       driver_profiles: {
         Row: {
           bre_b_key: string | null;
@@ -1054,6 +1154,21 @@ export type Database = {
           writable: boolean;
         }[];
       };
+      get_driver_opportunities: {
+        Args: never;
+        Returns: {
+          awarded_at: string | null;
+          bonus_amount: number;
+          city_name: string | null;
+          completed_rides: number;
+          description: string | null;
+          ends_at: string;
+          id: string;
+          starts_at: string;
+          target_rides: number;
+          title: string;
+        }[];
+      };
       get_ride_driver: {
         Args: { p_ride_id: string };
         Returns: {
@@ -1269,18 +1384,18 @@ export type Database = {
       respond_destination_change: {
         Args: { p_accept: boolean; p_change_id: string };
         Returns: {
-            created_at: string;
-            dest_address: string;
-            dest_lat: number;
-            dest_lng: number;
-            distance_km: number;
-            duration_min: number;
-            id: string;
-            new_fare: number;
-            previous_fare: number;
-            resolved_at: string | null;
-            ride_id: string;
-            status: Database['public']['Enums']['destination_change_status'];
+          created_at: string;
+          dest_address: string;
+          dest_lat: number;
+          dest_lng: number;
+          distance_km: number;
+          duration_min: number;
+          id: string;
+          new_fare: number;
+          previous_fare: number;
+          resolved_at: string | null;
+          ride_id: string;
+          status: Database['public']['Enums']['destination_change_status'];
         };
         SetofOptions: {
           from: '*';

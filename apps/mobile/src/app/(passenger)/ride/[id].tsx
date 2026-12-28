@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/card';
 import { clockIn, errorMessage, formatRating } from '@/lib/format';
 import { haversineKm, minutesForKm, type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
+import { SearchingTrack } from '@/components/ride/searching-track';
 import { supabase } from '@/lib/supabase';
 import { tripDraft, useTripDraft } from '@/lib/trip-draft';
 import { useDestinationChange } from '@/lib/use-destination-change';
@@ -108,10 +109,16 @@ export default function PassengerRideScreen() {
     const to = hasDriver ? target : dest;
     if (!routeFrom || !to) return;
     const forStatus = status ?? '';
+    // Ignora respuestas viejas: si la moto ya se movió, gana la ruta más reciente.
+    let current = true;
     getRoute(routeFrom, to).then((r) => {
+      if (!current) return;
       setRouteCoords(r.coordinates);
       setRouteEta({ status: forStatus, min: r.durationMin });
     });
+    return () => {
+      current = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromKey, status, ride?.dest_lat]);
 
@@ -281,11 +288,7 @@ export default function PassengerRideScreen() {
           )}
         </View>
         <Card>
-          {status === 'searching' ? (
-            <View className="p-4">
-              <ActivityIndicator color="#FFFFFF" />
-            </View>
-          ) : null}
+          {status === 'searching' ? <SearchingTrack /> : null}
           <Pressable
             disabled={busy}
             accessibilityRole="button"

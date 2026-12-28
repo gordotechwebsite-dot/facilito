@@ -48,7 +48,12 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Facilito usa tu ubicación para encontrar conductores cercanos y mostrar tu recorrido."
+          "locationWhenInUsePermission": "Facilito usa tu ubicación para encontrar conductores cercanos y mostrar tu recorrido.",
+          "locationAlwaysAndWhenInUsePermission": "Mientras estás en línea o en un viaje como conductor, Facilito usa tu ubicación aunque la app esté en segundo plano (por ejemplo, al navegar con Waze o Google Maps), para asignarte viajes cercanos y mostrarle al pasajero dónde vas.",
+          "locationAlwaysPermission": "Mientras estás en línea o en un viaje como conductor, Facilito usa tu ubicación aunque la app esté en segundo plano, para asignarte viajes cercanos y mostrarle al pasajero dónde vas.",
+          "motionUsagePermission": "Facilito usa el movimiento del teléfono para ahorrar batería mientras compartes tu ubicación como conductor.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
         }
       ],
       [

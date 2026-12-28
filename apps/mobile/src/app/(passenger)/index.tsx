@@ -1,15 +1,7 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  LayoutAnimation,
-  Pressable,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Alert, LayoutAnimation, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -39,7 +31,6 @@ const PICKUP_REFRESH_M = 25;
 
 export default function PassengerHome() {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const { session } = useSession();
   const { location, permissionDenied } = useCurrentLocation();
   const { pickup, destination } = useTripDraft();
@@ -53,6 +44,8 @@ export default function PassengerHome() {
   const [realEtaMin, setEtaMin] = useState<number | null | undefined>(undefined);
   const [payment, setPayment] = useState<PaymentMethod>('cash');
   const [requesting, setRequesting] = useState(false);
+  const [topHeight, setTopHeight] = useState(0);
+  const [bottomHeight, setBottomHeight] = useState(0);
 
   // Si ya hay un viaje activo, se retoma.
   useEffect(() => {
@@ -101,7 +94,8 @@ export default function PassengerHome() {
       if (!pickupPoint) return;
       supabase
         .rpc('nearest_driver_eta', { p_lat: pickupPoint.latitude, p_lng: pickupPoint.longitude })
-        .then(({ data }) => setEtaMin(data ?? null));
+        // Más de 30 min indica una ubicación vieja o lejana: no se muestra como tiempo real.
+        .then(({ data }) => setEtaMin(data != null && data <= 30 ? data : null));
     },
     20_000,
     Boolean(pickupPoint),
@@ -185,7 +179,6 @@ export default function PassengerHome() {
     setPaymentOpen(false);
   };
 
-  const mapHeight = Math.round(height * 0.5);
   const headline =
     etaMin === undefined
       ? 'Buscando motos cerca…'
@@ -195,7 +188,7 @@ export default function PassengerHome() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <View style={{ height: mapHeight }}>
+      <View className="absolute inset-0">
         <DarkMap
           center={pickupPoint ?? { latitude: 5.5353, longitude: -73.3678 }}
           userLocation={permissionDenied ? null : location}
@@ -203,7 +196,8 @@ export default function PassengerHome() {
           pickup={destination ? pickup?.coordinate : null}
           destination={destination?.coordinate}
           nearbyMotos={destination ? [] : demo.motos}
-          bottomInset={40}
+          topInset={topHeight + 24}
+          bottomInset={(destination ? bottomHeight : 0) + 40}
           pills={[
             ...(pickup
               ? [
@@ -227,10 +221,14 @@ export default function PassengerHome() {
               : []),
           ]}
         />
-        <View
-          className="absolute inset-x-4 flex-row justify-between"
-          style={{ top: insets.top + 8 }}
-        >
+      </View>
+
+      <View
+        className="absolute inset-x-3 gap-2"
+        style={{ top: insets.top + 8 }}
+        onLayout={(e) => setTopHeight(insets.top + 8 + e.nativeEvent.layout.height)}
+      >
+        <View className="flex-row justify-between px-1">
           {destination ? (
             <FloatingButton
               icon="chevron-back"
@@ -242,11 +240,6 @@ export default function PassengerHome() {
           )}
           <FloatingButton icon="menu" label="Menú" onPress={() => router.push('/account')} />
         </View>
-      </View>
-
-      <ScrollView
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
-      >
         <Card>
           <Text className="py-4 text-center text-[17px] font-semibold text-white" style={tabular}>
             {headline}
@@ -292,8 +285,14 @@ export default function PassengerHome() {
             )}
           </Pressable>
         </Card>
+      </View>
 
-        {destination ? (
+      {destination ? (
+        <View
+          className="absolute inset-x-3"
+          style={{ bottom: insets.bottom + 12 }}
+          onLayout={(e) => setBottomHeight(e.nativeEvent.layout.height + insets.bottom + 12)}
+        >
           <Card>
             <View className="flex-row">
               <View className="flex-1 gap-1 p-4">
@@ -351,17 +350,15 @@ export default function PassengerHome() {
                 <Text className="mb-3 text-[14px] text-danger">{quoteError}</Text>
               ) : null}
               <PrimaryButton
-                title={
-                  fare !== null ? `Confirmar Facilito · ${formatCOP(fare)}` : 'Calculando tarifa…'
-                }
+                title={fare !== null ? 'Confirmar Facilito' : 'Calculando tarifa…'}
                 disabled={fare === null || Boolean(quoteError)}
                 loading={requesting}
                 onPress={request}
               />
             </View>
           </Card>
-        ) : null}
-      </ScrollView>
+        </View>
+      ) : null}
     </View>
   );
 }

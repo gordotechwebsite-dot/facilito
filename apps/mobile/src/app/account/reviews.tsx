@@ -68,6 +68,7 @@ export default function ReviewsScreen() {
   const [reviews, setReviews] = useState<Review[] | null>(null);
   const [driver, setDriver] = useState<DriverInfo | null>(null);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const { width } = useWindowDimensions();
   const photoSize = Math.min(width - 48, 360);
 
@@ -107,14 +108,15 @@ export default function ReviewsScreen() {
           {driver ? (
             <View className="items-center gap-2 pb-2">
               <Pressable
-                disabled={!driver.avatar_url}
+                disabled={!driver.avatar_url || photoFailed}
                 onPress={() => setPhotoOpen(true)}
                 accessibilityRole="imagebutton"
                 accessibilityLabel="Ver foto del conductor"
                 className="h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line bg-surface active:opacity-80"
               >
-                {driver.avatar_url ? (
+                {driver.avatar_url && !photoFailed ? (
                   <Image
+                    onError={() => setPhotoFailed(true)}
                     source={{ uri: driver.avatar_url }}
                     style={{ width: '100%', height: '100%' }}
                     contentFit="cover"
@@ -124,7 +126,7 @@ export default function ReviewsScreen() {
                 )}
               </Pressable>
               <Modal
-                visible={photoOpen && Boolean(driver.avatar_url)}
+                visible={photoOpen && Boolean(driver.avatar_url) && !photoFailed}
                 transparent
                 animationType="fade"
                 onRequestClose={() => setPhotoOpen(false)}
