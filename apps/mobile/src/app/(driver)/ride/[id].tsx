@@ -355,17 +355,13 @@ export default function DriverRideScreen() {
         </Card>
 
         <Card className="gap-4 p-4">
-          <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="text-[15px] text-secondary">
-                Cobrar · {PAYMENT_METHOD_LABELS[ride.payment_method]}
-              </Text>
-              <Text className="text-[13px] text-secondary" style={tabular}>
-                {formatKm(Number(ride.distance_km))} · {ride.duration_min} min
-              </Text>
-            </View>
-            <Text className="text-[26px] font-semibold text-champagne" style={tabular}>
-              {formatCOP(Number(ride.estimated_fare))}
+          {/* El valor del viaje se muestra al terminarlo, no durante el recorrido. */}
+          <View>
+            <Text className="text-[15px] text-secondary">
+              Pago · {PAYMENT_METHOD_LABELS[ride.payment_method]}
+            </Text>
+            <Text className="text-[13px] text-secondary" style={tabular}>
+              {formatKm(Number(ride.distance_km))} · {ride.duration_min} min
             </Text>
           </View>
           <PrimaryButton
