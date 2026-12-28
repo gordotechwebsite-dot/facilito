@@ -39,8 +39,8 @@ export default function DriverRideScreen() {
   const { driver, refresh } = useSession();
   const { ride } = useRide(id);
   const unreadChat = useUnreadChat(id, ride?.driver_id ?? undefined);
-  const { location, permissionDenied } = useCurrentLocation();
-  const position = useDriverLocationBroadcast(true, permissionDenied ? null : location);
+  const { location, permissionDenied, isReal } = useCurrentLocation();
+  const position = useDriverLocationBroadcast(true, permissionDenied || !isReal ? null : location);
   const [passenger, setPassenger] = useState<RidePassenger | null>(null);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
   const [busy, setBusy] = useState(false);
