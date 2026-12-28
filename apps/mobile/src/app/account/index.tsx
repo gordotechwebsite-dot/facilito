@@ -18,7 +18,10 @@ import { supabase } from '@/lib/supabase';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
+const DRIVER_ONLY = ['/account/opportunities', '/account/preferences'];
+
 const ITEMS: { icon: IconName; label: string; href: Parameters<typeof router.push>[0] }[] = [
+  { icon: 'trophy-outline', label: 'Oportunidades', href: '/account/opportunities' },
   { icon: 'time-outline', label: 'Historial de viajes', href: '/account/history' },
   { icon: 'chatbubbles-outline', label: 'Mensajes', href: '/account/messages' },
   { icon: 'star-outline', label: 'Mis calificaciones', href: '/account/reviews' },
@@ -211,7 +214,7 @@ export default function AccountScreen() {
           ) : null}
 
           <Card>
-            {ITEMS.filter((item) => driver || item.href !== '/account/preferences').map(
+            {ITEMS.filter((item) => driver || !DRIVER_ONLY.includes(item.href as string)).map(
               (item, i) => (
                 <View key={item.label}>
                   {i > 0 ? <Divider /> : null}
