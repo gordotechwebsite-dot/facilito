@@ -203,7 +203,7 @@ export default function DriverDashboard() {
                 ? 'Sin créditos: recarga desde tu perfil (≡) para conectarte.'
                 : online
                   ? 'Buscando solicitudes cercanas'
-                  : 'Toca CONECTAR para recibir viajes'}
+                  : 'Toca Conectar para recibir viajes'}
             </Text>
           </View>
         </View>
