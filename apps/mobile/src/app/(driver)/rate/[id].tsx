@@ -52,7 +52,12 @@ export default function RatePassengerScreen() {
   return (
     <Screen>
       <View className="mt-10 items-center">
-        <Ionicons name="checkmark-circle" size={56} color="#D4B886" />
+        <View
+          className="h-14 w-14 items-center justify-center rounded-full bg-success"
+          accessibilityLabel="Viaje completado"
+        >
+          <Ionicons name="checkmark" size={36} color="#FFFFFF" />
+        </View>
         <Text className="mt-3 text-[28px] font-bold text-white">Viaje finalizado</Text>
         <Text className="mt-1 text-center text-[15px] text-secondary">
           ¿Cómo te fue con {passengerName}?
