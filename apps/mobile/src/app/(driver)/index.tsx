@@ -193,7 +193,7 @@ export default function DriverDashboard() {
         style={{ top: insets.top + 8 }}
       >
         <View className="flex-1 flex-row items-center gap-3 rounded-floating border border-floating-line bg-floating/95 px-4 py-2.5">
-          <View className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-success' : 'bg-secondary'}`} />
+          <View className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-success' : 'bg-danger'}`} />
           <View className="flex-1">
             <Text className="text-[16px] font-semibold text-white">
               {online ? 'Estás conectado' : 'Estás desconectado'}
