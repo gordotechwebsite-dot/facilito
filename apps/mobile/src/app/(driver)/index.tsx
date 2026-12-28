@@ -192,13 +192,13 @@ export default function DriverDashboard() {
         className="absolute inset-x-4 flex-row items-start gap-3"
         style={{ top: insets.top + 8 }}
       >
-        <View className="flex-1 flex-row items-center gap-3 rounded-floating border border-floating-line bg-floating/95 px-4 py-2.5">
-          <View className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-success' : 'bg-danger'}`} />
+        <View className="flex-1 flex-row items-center gap-4 rounded-floating border border-floating-line bg-floating/95 px-[22px] py-3.5">
+          <View className={`h-3.5 w-3.5 rounded-full ${online ? 'bg-success' : 'bg-danger'}`} />
           <View className="flex-1">
-            <Text className="text-[16px] font-semibold text-white">
+            <Text className="text-[22px] font-semibold text-white">
               {online ? 'Estás conectado' : 'Estás desconectado'}
             </Text>
-            <Text className="text-[13px] text-secondary">
+            <Text className="text-[18px] text-secondary">
               {noCredit && !online
                 ? 'Sin créditos: recarga desde tu perfil (≡) para conectarte.'
                 : online
