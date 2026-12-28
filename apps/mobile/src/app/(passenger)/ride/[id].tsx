@@ -286,12 +286,7 @@ export default function PassengerRideScreen() {
               {title}
             </Text>
             {status === 'in_progress' || status === 'arriving' ? null : (
-              <Text
-                className={`mt-1 text-[14px] text-secondary ${
-                  status === 'arriving' ? 'text-left' : 'text-center'
-                }`}
-                numberOfLines={1}
-              >
+              <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
                 {status === 'searching' ? 'Avisaremos a las motos cercanas' : ride.origin_address}
               </Text>
             )}
