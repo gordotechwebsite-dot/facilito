@@ -109,8 +109,10 @@ export default function DriverRideScreen() {
     if (status === 'cancelled') {
       Alert.alert('Viaje cancelado', ride?.cancellation_reason ?? 'El pasajero canceló el viaje.');
       router.replace('/(driver)');
+    } else if (status === 'completed') {
+      router.replace(`/(driver)/rate/${id}`);
     }
-  }, [status, ride?.cancellation_reason]);
+  }, [status, ride?.cancellation_reason, id]);
 
   if (!ride || !pickup || !dest) {
     return (
@@ -160,7 +162,6 @@ export default function DriverRideScreen() {
               return;
             }
             await refresh();
-            router.replace(`/(driver)/rate/${ride.id}`);
           },
         },
       ],
