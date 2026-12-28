@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatCOP, PAYMENT_METHOD_LABELS } from '@facilito/shared';
+import { formatCOP, PAYMENT_METHOD_LABELS, SUPPORT_EMERGENCY_NUMBER } from '@facilito/shared';
 
 import { DarkMap } from '@/components/map/dark-map';
 import { NavAppLogo, NavAppPickerModal } from '@/components/ride/nav-app-picker';
@@ -204,6 +204,23 @@ export default function DriverRideScreen() {
       },
     ]);
 
+  const emergency = () =>
+    Alert.alert('Emergencia', 'Elige una opción', [
+      {
+        text: `Llamar al ${SUPPORT_EMERGENCY_NUMBER}`,
+        style: 'destructive',
+        onPress: () => void Linking.openURL(`tel:${SUPPORT_EMERGENCY_NUMBER}`),
+      },
+      {
+        text: 'Compartir mi ubicación',
+        onPress: () =>
+          void Share.share({
+            message: `Estoy en un viaje de Facilito con ${passenger?.full_name ?? 'un pasajero'}. Mi ubicación: https://maps.google.com/?q=${position?.latitude ?? ride.origin_lat},${position?.longitude ?? ride.origin_lng}`,
+          }),
+      },
+      { text: 'Cerrar', style: 'cancel' },
+    ]);
+
   const navigate = () => {
     if (!target) return;
     if (navApp) void openNavigation(navApp.value, target);
@@ -352,6 +369,12 @@ export default function DriverRideScreen() {
               icon="call-outline"
               label="Llamar"
               onPress={() => passenger?.phone && void Linking.openURL(`tel:${passenger.phone}`)}
+            />
+            <QuickAction
+              icon="shield-checkmark-outline"
+              label="Emergencia"
+              tone="danger"
+              onPress={emergency}
             />
           </View>
         </Card>
