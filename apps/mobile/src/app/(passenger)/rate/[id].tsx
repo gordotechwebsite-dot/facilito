@@ -10,7 +10,7 @@ import { RatingForm } from '@/components/ride/rating-form';
 import { PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { errorMessage, formatKm } from '@/lib/format';
+import { errorMessage } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import { tripDraft } from '@/lib/trip-draft';
 import { useRide } from '@/lib/use-ride';
@@ -82,11 +82,6 @@ export default function RateRideScreen() {
             {formatCOP(fare)}
           </Text>
         </View>
-        {ride ? (
-          <Text className="text-[13px] text-secondary" style={tabular}>
-            {formatKm(Number(ride.distance_km))} · {ride.dest_address.split(' · ')[0]}
-          </Text>
-        ) : null}
         {payKey ? (
           <>
             <Divider />
