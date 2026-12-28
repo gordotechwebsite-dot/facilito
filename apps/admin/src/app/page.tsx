@@ -77,6 +77,12 @@ export default function DashboardPage() {
       >
         Verificación de conductores →
       </Link>
+      <Link
+        href="/oportunidades"
+        className="mt-6 ml-2 inline-flex rounded-lg border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+      >
+        Oportunidades →
+      </Link>
       <Card className="mt-8">
         <CardHeader>
           <CardTitle>Ciudades</CardTitle>
