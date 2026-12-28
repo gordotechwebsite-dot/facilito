@@ -21,6 +21,7 @@ import {
 
 import { DarkMap } from '@/components/map/dark-map';
 import { BouncingArrow } from '@/components/ui/bouncing-arrow';
+import { MarqueeBanner } from '@/components/ui/marquee-banner';
 import { FloatingButton, PrimaryButton } from '@/components/ui/buttons';
 import { Card, Divider } from '@/components/ui/card';
 import { clockIn, errorMessage, formatKm } from '@/lib/format';
@@ -37,6 +38,11 @@ import { useInterval } from '@/lib/use-interval';
 const tabular = { fontVariant: ['tabular-nums' as const] };
 /** Si el GPS corrige la posición más que esto, la recogida automática se mueve. */
 const PICKUP_REFRESH_M = 25;
+
+const PROMOS = [
+  'Facilito, la nueva forma de moverse en la ciudad. ¡Obtén 20 % de descuento en tus primeros 3 viajes!',
+  'Facilito, ¡muévete cool!',
+] as const;
 
 export default function PassengerHome() {
   const insets = useSafeAreaInsets();
@@ -248,7 +254,7 @@ export default function PassengerHome() {
       {/* El panel ocupa solo lo que necesita su contenido; el mapa toma el resto. */}
       <ScrollView
         style={{ flexGrow: 0, maxHeight: Math.round(height * 0.62) }}
-        contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 16 }}
+        contentContainerStyle={{ padding: 12, gap: 12 }}
       >
         <Card>
           <Text className="py-4 text-center text-[17px] font-semibold text-white" style={tabular}>
@@ -363,6 +369,9 @@ export default function PassengerHome() {
           </Card>
         ) : null}
       </ScrollView>
+      <View style={{ paddingBottom: insets.bottom }}>
+        <MarqueeBanner messages={PROMOS} />
+      </View>
     </View>
   );
 }
