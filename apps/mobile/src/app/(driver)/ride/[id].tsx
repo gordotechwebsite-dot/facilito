@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native';
@@ -29,6 +30,7 @@ const tabular = { fontVariant: ['tabular-nums' as const] };
 
 interface RidePassenger {
   full_name: string;
+  avatar_url: string | null;
   phone: string | null;
   rating_avg: number;
   rating_count: number;
@@ -43,6 +45,12 @@ export default function DriverRideScreen() {
   const { location, permissionDenied, isReal } = useCurrentLocation();
   const position = useDriverLocationBroadcast(true, permissionDenied || !isReal ? null : location);
   const [passenger, setPassenger] = useState<RidePassenger | null>(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const openPassengerProfile = () =>
+    router.push({
+      pathname: '/account/reviews',
+      params: { user: ride?.passenger_id ?? '', role: 'passenger', ride: id },
+    });
 
   useEffect(() => {
     void startDriverBackgroundLocation();
@@ -298,28 +306,35 @@ export default function DriverRideScreen() {
 
         <Card className="gap-4 p-4">
           <View className="flex-row items-center gap-3">
-            <View className="h-12 w-12 items-center justify-center rounded-full border border-line bg-black">
-              <Text className="text-lg font-semibold text-white">
-                {passenger?.full_name.charAt(0) ?? '·'}
-              </Text>
-            </View>
+            <Pressable
+              onPress={openPassengerProfile}
+              accessibilityRole="button"
+              accessibilityLabel="Ver perfil del pasajero"
+              className="h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-line bg-black active:opacity-70"
+            >
+              {passenger?.avatar_url && !avatarFailed ? (
+                <Image
+                  source={{ uri: passenger.avatar_url }}
+                  onError={() => setAvatarFailed(true)}
+                  style={{ width: '100%', height: '100%' }}
+                  contentFit="cover"
+                />
+              ) : (
+                <Text className="text-lg font-semibold text-white">
+                  {passenger?.full_name.charAt(0) ?? '·'}
+                </Text>
+              )}
+            </Pressable>
             <View className="flex-1">
-              <Text className="text-[17px] font-semibold text-white">
-                {passenger?.full_name ?? 'Pasajero'}
-              </Text>
-              <Pressable
-                disabled={!ride.passenger_id}
-                onPress={() =>
-                  router.push({
-                    pathname: '/account/reviews',
-                    params: { user: ride.passenger_id, role: 'passenger' },
-                  })
-                }
-                hitSlop={6}
-              >
+              <Pressable onPress={openPassengerProfile} hitSlop={6}>
+                <Text className="text-[17px] font-semibold text-white">
+                  {passenger?.full_name ?? 'Pasajero'}
+                </Text>
+              </Pressable>
+              <Pressable onPress={openPassengerProfile} hitSlop={6}>
                 <Text className="text-[13px] text-secondary underline">
                   {passenger ? formatRating(passenger.rating_avg, passenger.rating_count) : '·'} ·
-                  Ver comentarios
+                  Ver perfil
                 </Text>
               </Pressable>
             </View>

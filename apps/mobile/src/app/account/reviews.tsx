@@ -72,13 +72,28 @@ export default function ReviewsScreen() {
   const { width } = useWindowDimensions();
   const photoSize = Math.min(width - 48, 360);
 
-  // Desde un viaje, el pasajero ve la foto y la moto de su conductor.
+  // Desde un viaje: el pasajero ve la foto y la moto de su conductor; el conductor, la foto del pasajero.
   useEffect(() => {
     if (!params.ride) return;
+    if (role === 'passenger') {
+      void supabase.rpc('get_ride_passenger', { p_ride_id: params.ride }).then(({ data }) => {
+        const p = data?.[0];
+        if (p)
+          setDriver({
+            full_name: p.full_name,
+            avatar_url: p.avatar_url,
+            motorcycle_brand: null,
+            motorcycle_model: null,
+            motorcycle_color: null,
+            motorcycle_plate: null,
+          });
+      });
+      return;
+    }
     void supabase.rpc('get_ride_driver', { p_ride_id: params.ride }).then(({ data }) => {
       if (data?.[0]) setDriver(data[0] as DriverInfo);
     });
-  }, [params.ride]);
+  }, [params.ride, role]);
 
   useEffect(() => {
     if (!userId) return;
@@ -94,7 +109,9 @@ export default function ReviewsScreen() {
   const title = own
     ? 'Mis calificaciones'
     : params.ride
-      ? 'Tu conductor'
+      ? role === 'passenger'
+        ? 'Tu pasajero'
+        : 'Tu conductor'
       : `Calificaciones${summary?.full_name ? ` de ${summary.full_name}` : ''}`;
   const count = summary?.rating_count ?? 0;
   const avg = Number(summary?.rating_avg ?? 0);
@@ -111,7 +128,7 @@ export default function ReviewsScreen() {
                 disabled={!driver.avatar_url || photoFailed}
                 onPress={() => setPhotoOpen(true)}
                 accessibilityRole="imagebutton"
-                accessibilityLabel="Ver foto del conductor"
+                accessibilityLabel="Ver foto"
                 className="h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line bg-surface active:opacity-80"
               >
                 {driver.avatar_url && !photoFailed ? (
@@ -163,11 +180,13 @@ export default function ReviewsScreen() {
                 </Pressable>
               </Modal>
               <Text className="text-[22px] font-semibold text-white">{driver.full_name}</Text>
-              <Text className="text-[14px] text-secondary">
-                {[driver.motorcycle_brand, driver.motorcycle_model, driver.motorcycle_color]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
+              {driver.motorcycle_brand || driver.motorcycle_model ? (
+                <Text className="text-[14px] text-secondary">
+                  {[driver.motorcycle_brand, driver.motorcycle_model, driver.motorcycle_color]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+              ) : null}
               {driver.motorcycle_plate ? (
                 <View className="items-center">
                   <Text className="mb-1 text-[11px] font-semibold tracking-widest text-secondary">
