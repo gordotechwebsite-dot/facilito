@@ -340,6 +340,7 @@ export type Database = {
           passenger_rating_avg: number;
           passenger_rating_count: number;
           phone: string | null;
+          phone_verified_at: string | null;
           rating_avg: number;
           rating_count: number;
           role: Database['public']['Enums']['user_role'];
@@ -355,6 +356,7 @@ export type Database = {
           passenger_rating_avg?: number;
           passenger_rating_count?: number;
           phone?: string | null;
+          phone_verified_at?: string | null;
           rating_avg?: number;
           rating_count?: number;
           role?: Database['public']['Enums']['user_role'];
@@ -369,6 +371,7 @@ export type Database = {
           passenger_rating_avg?: number;
           passenger_rating_count?: number;
           phone?: string | null;
+          phone_verified_at?: string | null;
           rating_avg?: number;
           rating_count?: number;
           role?: Database['public']['Enums']['user_role'];

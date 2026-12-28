@@ -14,6 +14,9 @@ import { supabase } from '@/lib/supabase';
 
 type Method = 'phone' | 'email';
 
+/** El código por SMS se activa cuando el proveedor (Twilio) esté configurado en Supabase. */
+const SMS_ENABLED = process.env.EXPO_PUBLIC_SMS_ENABLED === 'true';
+
 // Cuentas de supabase/seed.sql; los botones solo existen en desarrollo (Expo Go).
 const DEMO_ACCOUNTS = {
   passenger: { email: 'pasajero@facilito.test', password: 'Facilito123!' },
@@ -21,7 +24,7 @@ const DEMO_ACCOUNTS = {
 } as const;
 
 export default function SignInScreen() {
-  const [method, setMethod] = useState<Method>('phone');
+  const [method, setMethod] = useState<Method>(SMS_ENABLED ? 'phone' : 'email');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -30,6 +33,7 @@ export default function SignInScreen() {
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [demoMode, setDemoMode] = useState<keyof typeof DEMO_ACCOUNTS | null>(null);
   const { profile } = useSession();
 
@@ -43,6 +47,7 @@ export default function SignInScreen() {
 
   const run = async (fn: () => Promise<void>) => {
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
       await fn();
@@ -77,10 +82,16 @@ export default function SignInScreen() {
   const emailAuth = () =>
     run(async () => {
       const credentials = { email: email.trim().toLowerCase(), password };
-      const { error: e } = creating
+      const { data, error: e } = creating
         ? await supabase.auth.signUp(credentials)
         : await supabase.auth.signInWithPassword(credentials);
       if (e) throw e;
+      // Si el proyecto pide confirmar el correo, signUp no abre sesión todavía.
+      if (!data.session) {
+        setCreating(false);
+        setNotice('Te enviamos un correo. Ábrelo para confirmar tu cuenta y luego inicia sesión.');
+        return;
+      }
       done();
     });
 
@@ -109,17 +120,19 @@ export default function SignInScreen() {
         </Text>
       </View>
 
-      <Segmented
-        value={method}
-        onChange={(m) => {
-          setMethod(m);
-          setError(null);
-        }}
-        options={[
-          { value: 'phone', label: 'Celular' },
-          { value: 'email', label: 'Email' },
-        ]}
-      />
+      {SMS_ENABLED ? (
+        <Segmented
+          value={method}
+          onChange={(m) => {
+            setMethod(m);
+            setError(null);
+          }}
+          options={[
+            { value: 'phone', label: 'Celular' },
+            { value: 'email', label: 'Email' },
+          ]}
+        />
+      ) : null}
 
       {method === 'phone' ? (
         <View className="gap-3">
@@ -187,6 +200,7 @@ export default function SignInScreen() {
             onChangeText={setPassword}
           />
           {error ? <Text className="text-[14px] text-danger">{error}</Text> : null}
+          {notice ? <Text className="text-[14px] text-success">{notice}</Text> : null}
           <PrimaryButton
             title={creating ? 'Crear cuenta' : 'Iniciar sesión'}
             loading={loading}
