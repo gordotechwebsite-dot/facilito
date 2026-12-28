@@ -1,4 +1,4 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
 import { Fragment, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
@@ -45,7 +45,7 @@ export function MarqueeBanner({ messages }: { messages: readonly string[] }) {
           <Text numberOfLines={1} className="px-5 text-[14px] font-semibold text-black">
             {m}
           </Text>
-          <MaterialCommunityIcons name="motorbike" size={20} color="#000000" />
+          <FontAwesome5 name="motorcycle" size={17} color="#000000" />
         </Fragment>
       ))}
     </View>
