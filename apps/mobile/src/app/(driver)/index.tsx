@@ -15,14 +15,14 @@ import { haversineKm } from '@/lib/geo';
 import { useSession } from '@/lib/session';
 import { playSound, stopSound } from '@/lib/sounds';
 import { supabase } from '@/lib/supabase';
-import { requestLocation, useCurrentLocation } from '@/lib/use-current-location';
+import { lastRealLocation, requestLocation, useCurrentLocation } from '@/lib/use-current-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
 
 export default function DriverDashboard() {
   const insets = useSafeAreaInsets();
   const { session, driver, refresh } = useSession();
-  const { location, permissionDenied } = useCurrentLocation();
+  const { location, permissionDenied, isReal } = useCurrentLocation();
   const [toggling, setToggling] = useState(false);
   const [incoming, setIncoming] = useState<Ride | null>(null);
   const [accepting, setAccepting] = useState(false);
@@ -30,7 +30,10 @@ export default function DriverDashboard() {
   const online = Boolean(driver?.is_online);
   const balance = Number(driver?.credit_balance ?? 0);
   const noCredit = balance <= 0;
-  const position = useDriverLocationBroadcast(online, permissionDenied ? null : location);
+  const position = useDriverLocationBroadcast(
+    online,
+    permissionDenied || !isReal ? null : location,
+  );
 
   // Retoma un viaje activo.
   useEffect(() => {
@@ -109,10 +112,21 @@ export default function DriverDashboard() {
     try {
       // Sin ubicación no hay a quién asignarle viajes cercanos.
       if (next && permissionDenied && !(await requestLocation())) return;
-      if (next && position)
+      // Las solicitudes llegan por cercanía: sin GPS reciente se esperaría la ubicación vieja.
+      const here = next
+        ? (position ?? ((await requestLocation()) ? lastRealLocation() : null))
+        : null;
+      if (next && !here) {
+        Alert.alert(
+          'No encontramos tu ubicación',
+          'Activa la ubicación para Facilito en Ajustes y vuelve a conectarte para recibir viajes cercanos.',
+        );
+        return;
+      }
+      if (here)
         await supabase.rpc('update_driver_location', {
-          p_lat: position.latitude,
-          p_lng: position.longitude,
+          p_lat: here.latitude,
+          p_lng: here.longitude,
         });
       const { error } = await supabase.rpc('set_driver_online', { p_online: next });
       if (error) throw error;
