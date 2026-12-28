@@ -14,7 +14,16 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  * Cuenta regresiva de 5 minutos desde que el conductor llegó. Al terminar, el conductor
  * ve el tiempo extra que lleva esperando y el pasajero, que su conductor lo espera.
  */
-export function WaitTimer({ since, role }: { since: string | null; role: 'driver' | 'passenger' }) {
+export function WaitTimer({
+  since,
+  role,
+  inline = false,
+}: {
+  since: string | null;
+  role: 'driver' | 'passenger';
+  /** Solo el reloj, sin recuadro ni texto (junto a un título). */
+  inline?: boolean;
+}) {
   const start = since ? Date.parse(since) : null;
   const [now, setNow] = useState(() => Date.now());
   useInterval(() => setNow(Date.now()), 1_000, start !== null);
@@ -32,6 +41,18 @@ export function WaitTimer({ since, role }: { since: string | null; role: 'driver
       ? 'Espera al pasajero'
       : 'Tu conductor te espera';
   const value = over ? (role === 'driver' ? `+${clock(-left)}` : '0:00') : clock(left);
+
+  if (inline)
+    return (
+      <Text
+        accessibilityRole="timer"
+        accessibilityLabel={`${label}: ${value}`}
+        className={`text-[19px] font-semibold ${over ? 'text-danger' : 'text-white'}`}
+        style={tabular}
+      >
+        {value}
+      </Text>
+    );
 
   return (
     <View

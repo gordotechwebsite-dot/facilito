@@ -273,25 +273,32 @@ export default function PassengerRideScreen() {
 
       <View style={{ padding: 12, gap: 12, paddingBottom: insets.bottom + 12 }}>
         <View className="items-center px-4 pt-1">
-          <Text
-            className="text-center text-[19px] font-semibold text-white"
-            style={tabular}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
-          >
-            {title}
-          </Text>
+          <View className="flex-row items-center gap-3 self-stretch">
+            <Text
+              className={`flex-1 text-[19px] font-semibold text-white ${
+                status === 'arriving' ? 'text-left' : 'text-center'
+              }`}
+              style={tabular}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              {title}
+            </Text>
+            {status === 'arriving' ? (
+              <WaitTimer since={ride.arriving_at} role="passenger" inline />
+            ) : null}
+          </View>
           {status === 'in_progress' ? null : (
-            <Text className="mt-1 text-center text-[14px] text-secondary" numberOfLines={1}>
+            <Text
+              className={`mt-1 self-stretch text-[14px] text-secondary ${
+                status === 'arriving' ? 'text-left' : 'text-center'
+              }`}
+              numberOfLines={1}
+            >
               {status === 'searching' ? 'Avisaremos a las motos cercanas' : ride.origin_address}
             </Text>
           )}
-          {status === 'arriving' ? (
-            <View className="mt-3">
-              <WaitTimer since={ride.arriving_at} role="passenger" />
-            </View>
-          ) : null}
         </View>
         <Card>
           {status === 'searching' ? <SearchingTrack /> : null}
