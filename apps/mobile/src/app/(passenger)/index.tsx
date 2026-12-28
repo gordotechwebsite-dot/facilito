@@ -40,7 +40,8 @@ const tabular = { fontVariant: ['tabular-nums' as const] };
 const PICKUP_REFRESH_M = 25;
 
 const PROMOS = [
-  'Facilito, la nueva forma de moverse en la ciudad. ¡Obtén 20 % de descuento en tus primeros 3 viajes!',
+  'Facilito, la nueva forma de moverse en la ciudad.',
+  '¡Obtén 20 % de descuento en tus primeros 3 viajes!',
   'Facilito, ¡muévete cool!',
 ] as const;
 

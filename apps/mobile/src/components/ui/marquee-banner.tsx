@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Fragment, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -12,7 +13,7 @@ import Animated, {
 /** Velocidad de la cinta, en puntos por segundo. */
 const SPEED = 45;
 
-/** Cinta blanca con mensajes que avanzan de derecha a izquierda sin cortes. */
+/** Cinta blanca con mensajes, separados por una moto, que avanzan de derecha a izquierda sin cortes. */
 export function MarqueeBanner({ messages }: { messages: readonly string[] }) {
   const [stripWidth, setStripWidth] = useState(0);
   const x = useSharedValue(0);
@@ -36,13 +37,16 @@ export function MarqueeBanner({ messages }: { messages: readonly string[] }) {
   const strip = (copy: number) => (
     <View
       key={copy}
-      className="flex-row"
+      className="flex-row items-center"
       onLayout={copy === 0 ? (e) => setStripWidth(e.nativeEvent.layout.width) : undefined}
     >
       {messages.map((m) => (
-        <Text key={m} numberOfLines={1} className="px-8 text-[14px] font-semibold text-black">
-          {m}
-        </Text>
+        <Fragment key={m}>
+          <Text numberOfLines={1} className="px-5 text-[14px] font-semibold text-black">
+            {m}
+          </Text>
+          <MaterialCommunityIcons name="motorbike" size={20} color="#000000" />
+        </Fragment>
       ))}
     </View>
   );
