@@ -36,7 +36,6 @@ export function DarkMap({
   nearbyMotos = [],
   pills = [],
   bottomInset = 40,
-  topInset = 120,
   onCenterChange,
 }: DarkMapProps) {
   const ref = useRef<MapView>(null);
@@ -57,7 +56,7 @@ export function DarkMap({
         { latitude: lat + half, longitude: lng + half },
       );
       ref.current?.fitToCoordinates(points, {
-        edgePadding: { top: topInset, right: 60, bottom: bottomInset, left: 60 },
+        edgePadding: { top: 120, right: 60, bottom: bottomInset, left: 60 },
         animated: true,
       });
     } else {
