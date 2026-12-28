@@ -16,6 +16,10 @@ import { useSession } from '@/lib/session';
 import { playSound, stopSound } from '@/lib/sounds';
 import { supabase } from '@/lib/supabase';
 import { lastRealLocation, requestLocation, useCurrentLocation } from '@/lib/use-current-location';
+import {
+  startDriverBackgroundLocation,
+  stopDriverBackgroundLocation,
+} from '@/lib/background-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
 
@@ -34,6 +38,11 @@ export default function DriverDashboard() {
     online,
     permissionDenied || !isReal ? null : location,
   );
+
+  useEffect(() => {
+    if (online) void startDriverBackgroundLocation();
+    else void stopDriverBackgroundLocation();
+  }, [online]);
 
   // Retoma un viaje activo.
   useEffect(() => {

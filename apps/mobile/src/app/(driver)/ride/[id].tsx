@@ -19,6 +19,7 @@ import { supabase } from '@/lib/supabase';
 import { playSound } from '@/lib/sounds';
 import { useCurrentLocation } from '@/lib/use-current-location';
 import { useDestinationChange } from '@/lib/use-destination-change';
+import { startDriverBackgroundLocation } from '@/lib/background-location';
 import { useDriverLocationBroadcast } from '@/lib/use-driver-location';
 import { useInterval } from '@/lib/use-interval';
 import { useRide } from '@/lib/use-ride';
@@ -42,6 +43,10 @@ export default function DriverRideScreen() {
   const { location, permissionDenied, isReal } = useCurrentLocation();
   const position = useDriverLocationBroadcast(true, permissionDenied || !isReal ? null : location);
   const [passenger, setPassenger] = useState<RidePassenger | null>(null);
+
+  useEffect(() => {
+    void startDriverBackgroundLocation();
+  }, []);
   const [routeCoords, setRouteCoords] = useState<LatLng[]>([]);
   const [busy, setBusy] = useState(false);
   const [picker, setPicker] = useState<'first' | 'navigate' | null>(null);
