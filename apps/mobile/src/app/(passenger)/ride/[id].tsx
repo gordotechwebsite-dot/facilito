@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/card';
 import { clockIn, errorMessage, formatRating } from '@/lib/format';
 import { haversineKm, minutesForKm, type LatLng } from '@/lib/geo';
 import { getRoute } from '@/lib/maps-api';
+import { SearchingTrack } from '@/components/ride/searching-track';
 import { supabase } from '@/lib/supabase';
 import { tripDraft, useTripDraft } from '@/lib/trip-draft';
 import { useDestinationChange } from '@/lib/use-destination-change';
@@ -287,11 +288,7 @@ export default function PassengerRideScreen() {
           )}
         </View>
         <Card>
-          {status === 'searching' ? (
-            <View className="p-4">
-              <ActivityIndicator color="#FFFFFF" />
-            </View>
-          ) : null}
+          {status === 'searching' ? <SearchingTrack /> : null}
           <Pressable
             disabled={busy}
             accessibilityRole="button"
