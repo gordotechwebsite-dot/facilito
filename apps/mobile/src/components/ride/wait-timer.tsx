@@ -12,7 +12,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 /**
  * Cuenta regresiva de 5 minutos desde que el conductor llegó. Al terminar, el conductor
- * ve el tiempo extra que lleva esperando (+) y el pasajero, el mismo tiempo en negativo (−).
+ * ve el tiempo extra que lleva esperando (+) y el pasajero, el mismo tiempo en rojo.
  */
 export function WaitTimer({
   since,
@@ -40,7 +40,7 @@ export function WaitTimer({
     : role === 'driver'
       ? 'Espera al pasajero'
       : 'Tu conductor te espera';
-  const value = over ? `${role === 'driver' ? '+' : '−'}${clock(-left)}` : clock(left);
+  const value = over ? `${role === 'driver' ? '+' : ''}${clock(-left)}` : clock(left);
 
   if (inline)
     return (
